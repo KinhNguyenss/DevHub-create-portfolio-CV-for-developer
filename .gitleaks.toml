@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake values used in tests and the env template"
+paths = [
+  '''devhub/\.env\.example$''',
+  '''\.spec\.ts$''',
+  '''devhub/apps/api/test/test-env\.ts$''',
+  '''devhub/scripts/scan-secrets\.mjs$''',
+]
