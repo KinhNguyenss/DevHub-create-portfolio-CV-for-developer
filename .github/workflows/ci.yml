@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devhub
+    # CI never uses real keys: AI runs in mock mode and env values are fake.
+    env:
+      AI_PROVIDER: mock
+      TURBO_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: devhub/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high --omit=dev
+      - run: npx turbo run typecheck
+      - run: npx turbo run lint
+      - run: npx turbo run test
+      - run: npm run test:e2e -w @devhub/api
+      - run: npx turbo run build
+      - name: Scan web bundle for leaked keys
+        run: node scripts/scan-secrets.mjs --dir apps/web/.next/static

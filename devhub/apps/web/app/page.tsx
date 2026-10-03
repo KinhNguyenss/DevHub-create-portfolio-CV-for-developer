@@ -1,29 +1,30 @@
-import Image from "next/image";
 import Link from "next/link";
+import { TemplatePreview } from "@/components/template-preview";
+import { TEMPLATES } from "@/lib/templates";
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-background text-on-surface font-[var(--font-inter)]">
+    <div className="flex flex-col min-h-screen bg-background text-on-surface">
       {/* ─── Navbar ─── */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.35)]">
         <div className="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-on-primary font-bold text-sm font-[var(--font-geist-sans)]">D</span>
+              <span className="text-on-primary font-bold text-sm">D</span>
             </div>
-            <span className="text-xl font-semibold text-on-surface tracking-tight font-[var(--font-geist-sans)]">DevHub</span>
+            <span className="text-xl font-semibold text-on-surface tracking-tight">DevHub</span>
           </div>
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors font-[var(--font-inter)]">Tính năng</a>
-            <a href="#templates" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors font-[var(--font-inter)]">Mẫu giao diện</a>
-            <a href="#how-it-works" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors font-[var(--font-inter)]">Cách hoạt động</a>
-            <a href="#pricing" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors font-[var(--font-inter)]">Bảng giá</a>
+            <a href="#features" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors">Tính năng</a>
+            <a href="#templates" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors">Mẫu giao diện</a>
+            <a href="#how-it-works" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors">Cách hoạt động</a>
+            <a href="#free" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors">Miễn phí</a>
           </nav>
           <div className="flex items-center gap-4">
-            <Link href="/login" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors px-3 py-2 font-[var(--font-inter)]">
+            <Link href="/login" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors px-3 py-2">
               Đăng nhập
             </Link>
-            <Link href="/register" className="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-fixed text-on-primary text-sm font-medium shadow-[0_0_20px_-3px_rgba(192,193,255,0.45)] transition-all transform hover:scale-[1.01] font-[var(--font-inter)]">
+            <Link href="/register" className="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-fixed text-on-primary text-sm font-medium shadow-[0_0_20px_-3px_rgba(192,193,255,0.45)] transition-all transform hover:scale-[1.01]">
               Tạo Portfolio của tôi
             </Link>
           </div>
@@ -45,7 +46,7 @@ export default function Home() {
             </div>
 
             {/* Headline */}
-            <h1 className="text-5xl md:text-[56px] font-bold leading-[1.15] tracking-[-0.03em] max-w-4xl text-on-surface mb-6 animate-fade-in delay-75 font-[var(--font-geist-sans)]">
+            <h1 className="text-5xl md:text-[56px] font-bold leading-[1.15] tracking-[-0.03em] max-w-4xl text-on-surface mb-6 animate-fade-in delay-75">
               Xây dựng Portfolio giúp bạn{" "}
               <span className="gradient-text">luôn nổi bật</span>.
             </h1>
@@ -116,11 +117,11 @@ export default function Home() {
                   <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8">
                     <div className="flex items-center gap-5">
                       <div className="w-20 h-20 rounded-2xl bg-surface-container-high flex items-center justify-center shadow-md">
-                        <span className="text-3xl font-bold text-primary font-[var(--font-geist-sans)]">AC</span>
+                        <span className="text-3xl font-bold text-primary">AC</span>
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2.5">
-                          <h2 className="text-2xl font-semibold text-on-surface tracking-[-0.01em] font-[var(--font-geist-sans)]">Alex Chen</h2>
+                          <h2 className="text-2xl font-semibold text-on-surface tracking-[-0.01em]">Alex Chen</h2>
                           <span className="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-mono text-xs">Staff Level</span>
                         </div>
                         <p className="text-sm text-on-surface-variant">Senior Full Stack Engineer · Distributed Systems</p>
@@ -132,11 +133,11 @@ export default function Home() {
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="px-4 py-2 rounded-xl bg-surface-container-low text-center">
-                        <div className="text-xl font-semibold text-primary font-[var(--font-geist-sans)]">2,840</div>
+                        <div className="text-xl font-semibold text-primary">2,840</div>
                         <div className="font-mono text-xs text-on-surface-variant">Commits YTD</div>
                       </div>
                       <div className="px-4 py-2 rounded-xl bg-surface-container-low text-center">
-                        <div className="text-xl font-semibold text-secondary font-[var(--font-geist-sans)]">3.4k★</div>
+                        <div className="text-xl font-semibold text-secondary">3.4k★</div>
                         <div className="font-mono text-xs text-on-surface-variant">Stars Earned</div>
                       </div>
                     </div>
@@ -153,7 +154,7 @@ export default function Home() {
                       <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">🧠</div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">Distributed Cache Engine</span>
+                          <span className="text-lg font-semibold text-on-surface">Distributed Cache Engine</span>
                           <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-mono text-xs">Featured</span>
                         </div>
                         <span className="font-mono text-xs text-outline">github.com/alexchen/dist-cache-engine</span>
@@ -200,7 +201,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
               <span className="font-mono text-xs text-primary tracking-wider uppercase font-semibold">Góc nhìn Nhà Tuyển Dụng</span>
-              <h2 className="text-4xl font-semibold leading-tight tracking-tight text-on-surface font-[var(--font-geist-sans)]">
+              <h2 className="text-4xl font-semibold leading-tight tracking-tight text-on-surface">
                 GitHub cho thấy những gì bạn viết.<br />
                 <span className="gradient-text">DevHub cho thấy bạn là ai.</span>
               </h2>
@@ -214,7 +215,7 @@ export default function Home() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 rounded-lg bg-error-container/40 text-error flex items-center justify-center font-bold">✕</span>
-                    <span className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">Khi chưa dùng DevHub</span>
+                    <span className="text-lg font-semibold text-on-surface">Khi chưa dùng DevHub</span>
                   </div>
                   <span className="font-mono text-xs text-error bg-error-container/20 px-3 py-1 rounded-full">Tỷ lệ phản hồi &lt; 5%</span>
                 </div>
@@ -232,7 +233,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <div className="p-4 rounded-xl bg-surface-container-low">
-                  <span className="font-mono text-xs text-on-surface-variant">// 78% hồ sơ kỹ sư xuất sắc bị loại tại vòng CV tự động do parsing lỗi.</span>
+                  <span className="font-mono text-xs text-on-surface-variant">{"// 78% hồ sơ kỹ sư xuất sắc bị loại tại vòng CV tự động do parsing lỗi."}</span>
                 </div>
               </div>
               {/* After */}
@@ -241,7 +242,7 @@ export default function Home() {
                 <div className="flex items-center justify-between relative z-10">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold">✓</span>
-                    <span className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">Với DevHub</span>
+                    <span className="text-lg font-semibold text-on-surface">Với DevHub</span>
                   </div>
                   <span className="font-mono text-xs text-primary bg-primary/20 px-3 py-1 rounded-full">Lời mời phỏng vấn x3</span>
                 </div>
@@ -260,7 +261,7 @@ export default function Home() {
                 </ul>
                 <div className="p-4 rounded-xl bg-surface-container text-on-surface flex items-center justify-between relative z-10">
                   <span className="font-mono text-xs text-primary">Tỷ lệ đỗ sàng lọc sơ loại</span>
-                  <span className="text-xl font-semibold text-secondary font-[var(--font-geist-sans)]">94.8%</span>
+                  <span className="text-xl font-semibold text-secondary">94.8%</span>
                 </div>
               </div>
             </div>
@@ -273,19 +274,19 @@ export default function Home() {
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
               <div className="space-y-3">
                 <span className="font-mono text-xs text-secondary uppercase font-semibold tracking-wider">Hệ Sinh Thái DevHub</span>
-                <h2 className="text-4xl font-semibold tracking-tight text-on-surface font-[var(--font-geist-sans)]">Mọi công cụ bạn cần để hiện diện chuyên nghiệp.</h2>
+                <h2 className="text-4xl font-semibold tracking-tight text-on-surface">Mọi công cụ bạn cần để hiện diện chuyên nghiệp.</h2>
               </div>
               <p className="text-sm text-on-surface-variant max-w-md">Được thiết kế chuyên sâu cho developer, tự động hóa quy trình tổng hợp hồ sơ năng lực.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
                 { icon: "⌨", color: "text-primary bg-primary/10", title: "Đồng bộ GitHub trực tiếp", desc: "Tự động trích xuất danh sách kho lưu trữ, số sao, commit streak, và tính toán tỷ lệ phân bổ ngôn ngữ lập trình theo thời gian thực.", link: "REST API & GraphQL v4 →", linkColor: "text-primary" },
-                { icon: "🧠", color: "text-secondary bg-secondary/10", title: "AI viết hồ sơ kỹ thuật", desc: "LLM phân tích README, pull requests và kiến trúc commit để chuyển đổi ghi chú khô khan thành thành tựu định lượng theo chuẩn Google X-Y-Z.", link: "Mô hình GPT-4o tinh chỉnh →", linkColor: "text-secondary" },
-                { icon: "🎨", color: "text-tertiary bg-tertiary/10", title: "Bộ sưu tập mẫu tinh tế", desc: "Từ Dark IDE, Terminal cổ điển đến Swiss tối giản, từng mẫu được tối ưu cho màn hình kỹ sư với typography sắc sảo.", link: "4 Phong cách độc quyền →", linkColor: "text-tertiary" },
+                { icon: "🧠", color: "text-secondary bg-secondary/10", title: "AI viết hồ sơ kỹ thuật", desc: "LLM phân tích README, pull requests và kiến trúc commit để chuyển đổi ghi chú khô khan thành thành tựu định lượng theo chuẩn Google X-Y-Z.", link: "Gemini, dự phòng bằng Groq →", linkColor: "text-secondary" },
+                { icon: "🎨", color: "text-tertiary bg-tertiary/10", title: "Bộ sưu tập mẫu tinh tế", desc: "Từ Dark IDE, Terminal cổ điển đến Swiss tối giản, từng mẫu được tối ưu cho màn hình kỹ sư với typography sắc sảo.", link: "4 phong cách, đều miễn phí →", linkColor: "text-tertiary" },
               ].map((f) => (
                 <div key={f.title} className="p-8 rounded-2xl bg-surface-container-low shadow-md space-y-5 hover:bg-surface-container transition-all">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${f.color}`}>{f.icon}</div>
-                  <h3 className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">{f.title}</h3>
+                  <h3 className="text-lg font-semibold text-on-surface">{f.title}</h3>
                   <p className="text-sm text-on-surface-variant leading-relaxed">{f.desc}</p>
                   <span className={`inline-flex items-center gap-1 font-mono text-xs ${f.linkColor}`}>{f.link}</span>
                 </div>
@@ -293,7 +294,7 @@ export default function Home() {
               <div className="md:col-span-2 p-8 rounded-2xl bg-surface-container-low shadow-md space-y-5 hover:bg-surface-container transition-all flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-xl bg-primary-fixed/20 flex items-center justify-center text-2xl text-primary-fixed">✅</div>
-                  <h3 className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">Trình tạo CV chuẩn ATS (Greenhouse, Lever, Workday)</h3>
+                  <h3 className="text-lg font-semibold text-on-surface">Trình tạo CV chuẩn ATS (Greenhouse, Lever, Workday)</h3>
                   <p className="text-sm text-on-surface-variant leading-relaxed max-w-2xl">
                     Xuất bản PDF dạng văn bản thuần 1 cột không bao giờ bị hệ thống quét CV tự động loại bỏ. Tự động kiểm tra mật độ từ khóa kỹ thuật phù hợp với vị trí Senior / Tech Lead.
                   </p>
@@ -307,12 +308,12 @@ export default function Home() {
               <div className="p-8 rounded-2xl bg-surface-container-low shadow-md space-y-5 hover:bg-surface-container transition-all flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-xl bg-secondary-container/20 flex items-center justify-center text-2xl text-secondary-container">🌐</div>
-                  <h3 className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">Tên miền & Edge CDN</h3>
+                  <h3 className="text-lg font-semibold text-on-surface">Đường dẫn công khai</h3>
                   <p className="text-sm text-on-surface-variant leading-relaxed">
-                    URL ngắn gọn <code className="text-primary font-mono text-xs">devhub.vn/@username</code> hoặc ánh xạ tên miền riêng (CNAME) với SSL tự động bởi Cloudflare Edge.
+                    Mỗi Portfolio có một đường dẫn ngắn gọn dạng <code className="text-primary font-mono text-xs">/ten-cua-ban</code>, chạy trên CDN toàn cầu của Vercel với HTTPS sẵn có.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 font-mono text-xs text-secondary-container">TTFB toàn cầu &lt; 30ms →</span>
+                <span className="inline-flex items-center gap-1 font-mono text-xs text-secondary-container">Chia sẻ bằng một đường link →</span>
               </div>
             </div>
           </div>
@@ -323,7 +324,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-20 space-y-3">
               <span className="font-mono text-xs text-primary uppercase font-semibold tracking-wider">Quy Trình Hoạt Động</span>
-              <h2 className="text-4xl font-semibold tracking-tight text-on-surface font-[var(--font-geist-sans)]">Từ GitHub đến hồ sơ chuyên nghiệp chỉ trong vài phút.</h2>
+              <h2 className="text-4xl font-semibold tracking-tight text-on-surface">Từ GitHub đến hồ sơ chuyên nghiệp chỉ trong vài phút.</h2>
               <p className="text-sm text-on-surface-variant">Không cần kéo thả rối rắm, không cần viết mã giao diện thủ công.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -336,7 +337,7 @@ export default function Home() {
                 <div key={s.step} className="relative p-6 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-4">
                   <div className="space-y-4">
                     <span className={`font-mono text-xs px-2.5 py-1 rounded ${s.color}`}>{s.step}</span>
-                    <h3 className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">{s.title}</h3>
+                    <h3 className="text-lg font-semibold text-on-surface">{s.title}</h3>
                     <p className="text-sm text-on-surface-variant leading-relaxed">{s.desc}</p>
                   </div>
                   <div className="pt-4 flex items-center gap-2 text-on-surface-variant font-mono text-xs">{s.note}</div>
@@ -346,44 +347,43 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ─── PRICING ─── */}
-        <section className="w-full py-24 px-6 lg:px-12 bg-surface-container-lowest" id="pricing">
+        {/* ─── TEMPLATES ─── */}
+        <section className="w-full py-24 px-6 lg:px-12 bg-surface-container-lowest scroll-mt-16" id="templates">
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-              <span className="font-mono text-xs text-primary uppercase font-semibold tracking-wider">Bảng Giá</span>
-              <h2 className="text-4xl font-semibold tracking-tight text-on-surface font-[var(--font-geist-sans)]">Bắt đầu miễn phí. Nâng cấp khi sẵn sàng.</h2>
+              <span className="font-mono text-xs text-primary uppercase font-semibold tracking-wider">Mẫu giao diện</span>
+              <h2 className="text-4xl font-semibold tracking-tight text-on-surface">{TEMPLATES.length} phong cách cho mọi lập trình viên.</h2>
+              <p className="text-sm text-on-surface-variant">Đổi mẫu bất cứ lúc nào, nội dung của bạn được giữ nguyên.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {[
-                { name: "Free", price: "0đ", period: "/tháng", color: "border-outline-variant", highlight: false, features: ["1 Portfolio", "3 GitHub repos", "Mẫu giao diện cơ bản", "Tên miền devhub.vn/@you"], cta: "Bắt đầu miễn phí" },
-                { name: "Pro", price: "199.000đ", period: "/tháng", color: "border-primary shadow-[0_0_40px_-8px_rgba(192,193,255,0.4)]", highlight: true, features: ["Không giới hạn Portfolio", "Tất cả GitHub repos", "AI viết hồ sơ kỹ thuật", "Mẫu giao diện độc quyền", "CV chuẩn ATS PDF export", "Tên miền riêng (CNAME)", "Analytics chi tiết"], cta: "Bắt đầu dùng Pro" },
-                { name: "Team", price: "599.000đ", period: "/tháng", color: "border-outline-variant", highlight: false, features: ["5 thành viên", "Tất cả tính năng Pro", "Shared design system", "Priority support", "Custom domain riêng"], cta: "Liên hệ Sales" },
-              ].map((plan) => (
-                <div key={plan.name} className={`p-8 rounded-2xl border-2 ${plan.color} ${plan.highlight ? 'bg-surface-container-low' : 'bg-surface-container-lowest'} flex flex-col gap-6 relative`}>
-                  {plan.highlight && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-primary text-on-primary font-mono text-xs">Phổ biến nhất</div>
-                  )}
-                  <div>
-                    <h3 className="text-lg font-semibold text-on-surface font-[var(--font-geist-sans)]">{plan.name}</h3>
-                    <div className="flex items-baseline gap-1 mt-2">
-                      <span className="text-3xl font-bold text-on-surface font-[var(--font-geist-sans)]">{plan.price}</span>
-                      <span className="text-sm text-on-surface-variant">{plan.period}</span>
-                    </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {TEMPLATES.map((t) => (
+                <div key={t.id} className="rounded-2xl bg-surface-container overflow-hidden shadow-md">
+                  <div className="relative aspect-[4/3] bg-surface-container-lowest overflow-hidden">
+                    <TemplatePreview id={t.id} />
                   </div>
-                  <ul className="space-y-3 flex-1">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-sm text-on-surface-variant">
-                        <span className="text-secondary">✓</span>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/register" className={`w-full py-3 rounded-lg text-center text-sm font-medium transition-all ${plan.highlight ? 'bg-primary text-on-primary hover:bg-primary-fixed shadow-[0_0_20px_-4px_rgba(192,193,255,0.4)]' : 'bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant'}`}>
-                    {plan.cta}
-                  </Link>
+                  <div className="p-4 bg-surface-container-low">
+                    <h3 className="font-semibold text-on-surface mb-1">{t.name}</h3>
+                    <p className="text-xs text-on-surface-variant">{t.tagline}</p>
+                  </div>
                 </div>
               ))}
             </div>
+            <div className="text-center mt-12">
+              <Link href="/register" className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-medium text-sm transition-all">
+                Dùng thử miễn phí →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── FREE FOREVER ─── */}
+        <section className="w-full py-20 px-6 lg:px-12 bg-surface" id="free">
+          <div className="max-w-4xl mx-auto text-center p-10 rounded-2xl bg-surface-container-low border border-primary/30 shadow-[0_0_40px_-8px_rgba(192,193,255,0.3)] space-y-4">
+            <span className="font-mono text-xs text-secondary uppercase font-semibold tracking-wider">Miễn phí hoàn toàn</span>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-on-surface">Miễn phí hoàn toàn cho lập trình viên.</h2>
+            <p className="text-on-surface-variant max-w-2xl mx-auto">
+              Không gói trả phí, không giới hạn mẫu giao diện, không cần thẻ tín dụng. Mọi tính năng đều dành cho tất cả mọi người.
+            </p>
           </div>
         </section>
 
@@ -391,7 +391,7 @@ export default function Home() {
         <section className="w-full py-24 px-6 lg:px-12 bg-surface relative overflow-hidden">
           <div className="absolute inset-0 glow-primary pointer-events-none" />
           <div className="max-w-4xl mx-auto text-center space-y-8 relative z-10">
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-on-surface font-[var(--font-geist-sans)]">
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-on-surface">
               Sẵn sàng để <span className="gradient-text">nổi bật</span>?
             </h2>
             <p className="text-lg text-on-surface-variant">
@@ -414,7 +414,7 @@ export default function Home() {
               <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
                 <span className="text-on-primary font-bold text-xs">D</span>
               </div>
-              <span className="text-base font-semibold text-on-surface font-[var(--font-geist-sans)]">DevHub</span>
+              <span className="text-base font-semibold text-on-surface">DevHub</span>
               <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant">v2.4 LTS</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-on-surface-variant">
