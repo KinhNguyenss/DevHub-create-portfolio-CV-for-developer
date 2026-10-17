@@ -1,6 +1,7 @@
 // Browser-side helper for calling the NestJS API through the same-origin proxy
-// (/api/* is rewritten to API_INTERNAL_URL in next.config.ts). Cookies travel with
-// the request, so no token is ever stored in JavaScript.
+// (/api/* is rewritten to API_INTERNAL_URL in next.config.ts). The refresh token
+// is an httpOnly cookie; the short-lived access token lives only in memory
+// (lib/session.ts) and is passed in explicitly.
 
 export class ApiError extends Error {
   constructor(
@@ -14,19 +15,31 @@ export class ApiError extends Error {
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Vui lòng thử lại sau.";
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+export interface ApiOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  accessToken?: string | null;
+}
+
+export async function apiRequest<T>(path: string, { method = "GET", body, accessToken }: ApiOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
-      method: "POST",
+      method,
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      cache: "no-store",
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, NETWORK_ERROR);
   }
 
+  if (res.status === 204) return undefined as T;
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     // The API's exception filter always answers { statusCode, error, message }
@@ -40,4 +53,12 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
     throw new ApiError(res.status, message);
   }
   return data as T;
+}
+
+export function apiPost<T>(path: string, body: unknown = {}): Promise<T> {
+  return apiRequest<T>(path, { method: "POST", body });
+}
+
+export function errorMessage(err: unknown): string {
+  return err instanceof ApiError ? err.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
 }

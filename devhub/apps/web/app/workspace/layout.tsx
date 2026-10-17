@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { RequireAuth } from "@/components/auth/require-auth";
 import { Breadcrumb, SidebarNav } from "@/components/workspace/sidebar-nav";
 import { UserBadge } from "@/components/workspace/user-badge";
 
@@ -28,7 +29,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           <Breadcrumb />
         </header>
 
-        <main className="flex-1 w-full bg-surface">{children}</main>
+        <main className="flex-1 w-full bg-surface flex flex-col">
+          <RequireAuth>{children}</RequireAuth>
+        </main>
       </div>
     </div>
   );

@@ -1,10 +1,6 @@
 import type { InputHTMLAttributes } from "react";
 
-// Building blocks shared by the login and register forms.
-
-// GitHub OAuth is implemented in stage 4 (GET /api/auth/github on the API).
-// Until then the button is shown but disabled, so it never leads to a 404.
-const GITHUB_OAUTH_READY = false;
+// Building blocks shared by the auth forms (login, register, password reset).
 
 export function GithubButton({ label }: { label: string }) {
   const content = (
@@ -18,20 +14,11 @@ export function GithubButton({ label }: { label: string }) {
   const className =
     "relative w-full flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-surface-container text-on-surface shadow-sm transition-all duration-150";
 
-  if (GITHUB_OAUTH_READY) {
-    return (
-      <a href="/api/auth/github" className={`${className} hover:bg-surface-container-high`}>
-        {content}
-      </a>
-    );
-  }
+  // A plain link, not next/link: /api/auth/github is an API redirect, not a page.
   return (
-    <button type="button" disabled className={`${className} opacity-60 cursor-not-allowed`} title="Sắp ra mắt">
+    <a href="/api/auth/github" className={`${className} hover:bg-surface-container-high`}>
       {content}
-      <span className="absolute right-3 font-mono text-[11px] px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant">
-        Sắp có
-      </span>
-    </button>
+    </a>
   );
 }
 
@@ -83,6 +70,24 @@ export function FormError({ message }: { message: string | null }) {
     <p role="alert" className="text-sm text-error bg-error-container/20 rounded-lg px-3 py-2">
       {message}
     </p>
+  );
+}
+
+export function Notice({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p role="status" className="text-sm text-secondary bg-secondary-container/20 rounded-lg px-3 py-2">
+      {message}
+    </p>
+  );
+}
+
+export function AuthHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div className="space-y-2">
+      <h2 className="text-2xl font-semibold text-on-surface tracking-tight">{title}</h2>
+      <p className="text-sm text-on-surface-variant">{subtitle}</p>
+    </div>
   );
 }
 
