@@ -1,23 +1,294 @@
-// DevHub — Prisma Schema
-// Run: npx prisma generate
-// Run: npx prisma migrate dev --name init
+// DevHub — Prisma schema (SRS section 6 data dictionary).
+// Tables and columns use snake_case; Prisma models use PascalCase/camelCase.
+// Change the schema with: npm run db:migrate -w @devhub/api -- --name <change>
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// ============================================================
-// MODELS — Sẽ được định nghĩa chi tiết sau khi Database Design phase
-// ============================================================
+enum AuthProvider {
+  local
+  github
+  google
+}
 
-// Placeholder — chưa implement
-// model User { ... }
-// model Portfolio { ... }
-// model GithubProfile { ... }
-// model GithubRepo { ... }
-// model PortfolioProject { ... }
+enum UserStatus {
+  unverified
+  active
+  locked
+  deleted
+}
+
+enum UserRole {
+  developer
+  admin
+}
+
+enum AuthTokenPurpose {
+  verify_email
+  reset_password
+}
+
+enum PortfolioStatus {
+  draft
+  published
+  hidden
+}
+
+enum SectionType {
+  about
+  skills
+  experience
+  education
+  projects
+  certificates
+  contact
+}
+
+enum TemplateType {
+  portfolio
+  cv
+}
+
+enum AiGenerationStatus {
+  success
+  cached
+  fallback
+  failed
+}
+
+model User {
+  id               String       @id @default(uuid()) @map("user_id") @db.Uuid
+  fullName         String       @map("full_name") @db.VarChar(100)
+  /// Always stored lower-cased (I-05: unique email).
+  email            String       @unique @db.VarChar(150)
+  /// Null for accounts created through GitHub SSO.
+  passwordHash     String?      @map("password_hash")
+  authProvider     AuthProvider @default(local) @map("auth_provider")
+  status           UserStatus   @default(unverified)
+  role             UserRole     @default(developer)
+  avatarUrl        String?      @map("avatar_url")
+  /// FR-AUTH-03: 5 failed logins lock the account for 15 minutes.
+  failedLoginCount Int          @default(0) @map("failed_login_count")
+  lockedUntil      DateTime?    @map("locked_until")
+  deletedAt        DateTime?    @map("deleted_at")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  authTokens    AuthToken[]
+  refreshTokens RefreshToken[]
+  githubProfile GithubProfile?
+  portfolios    Portfolio[]
+  cvs           Cv[]
+  aiGenerations AiGeneration[]
+
+  @@map("users")
+}
+
+/// One-time tokens for email verification (24 h) and password reset (1 h).
+/// Only the SHA-256 hash is stored; the raw token lives in the email link.
+model AuthToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime         @map("expires_at")
+  usedAt    DateTime?        @map("used_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("auth_tokens")
+}
+
+/// Rotating refresh tokens. Each rotation keeps the familyId; presenting an
+/// already-rotated token revokes the whole family (theft detection).
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at")
+  rotatedAt DateTime? @map("rotated_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model GithubProfile {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @unique @map("user_id") @db.Uuid
+  githubId       String    @unique @map("github_id") @db.VarChar(32)
+  login          String    @db.VarChar(39)
+  name           String?   @db.VarChar(255)
+  bio            String?
+  avatarUrl      String?   @map("avatar_url")
+  htmlUrl        String    @map("html_url")
+  publicRepos    Int       @default(0) @map("public_repos")
+  followers      Int       @default(0)
+  /// AES-256-GCM ciphertext (iv.tag.data, base64url). Never returned by the API.
+  accessTokenEnc String?   @map("access_token_enc")
+  tokenScope     String?   @map("token_scope")
+  lastSyncedAt   DateTime? @map("last_synced_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repos GithubRepo[]
+
+  @@map("github_profiles")
+}
+
+model GithubRepo {
+  id            String    @id @default(uuid()) @db.Uuid
+  profileId     String    @map("profile_id") @db.Uuid
+  githubRepoId  String    @map("github_repo_id") @db.VarChar(32)
+  name          String    @db.VarChar(100)
+  fullName      String    @map("full_name") @db.VarChar(200)
+  description   String?
+  htmlUrl       String    @map("html_url")
+  homepage      String?
+  language      String?   @db.VarChar(50)
+  topics        String[]
+  stars         Int       @default(0)
+  forks         Int       @default(0)
+  isFork        Boolean   @default(false) @map("is_fork")
+  pushedAt      DateTime? @map("pushed_at")
+  /// Truncated, sanitised README used as AI input (never the full file).
+  readmeExcerpt String?   @map("readme_excerpt")
+  isFeatured    Boolean   @default(false) @map("is_featured")
+  isVisible     Boolean   @default(true) @map("is_visible")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  profile GithubProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, githubRepoId])
+  @@map("github_repos")
+}
+
+/// Every template is free (no is_premium flag, FR-TPL-03 removed).
+model Template {
+  id              String       @id @default(uuid()) @map("template_id") @db.Uuid
+  /// Stable key used by the web app, e.g. "dev-dark".
+  key             String       @unique @db.VarChar(50)
+  name            String       @db.VarChar(100)
+  type            TemplateType
+  style           String       @db.VarChar(50)
+  previewImageUrl String?      @map("preview_image_url")
+  layoutConfig    Json         @default("{}") @map("layout_config")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  portfolios Portfolio[]
+  cvs        Cv[]
+
+  @@map("templates")
+}
+
+model Portfolio {
+  id          String          @id @default(uuid()) @map("portfolio_id") @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  templateId  String?         @map("template_id") @db.Uuid
+  /// I-02: unique case-insensitively. Stored lower-case, enforced by a CHECK constraint.
+  slug        String          @unique @db.VarChar(100)
+  title       String          @db.VarChar(150)
+  themeConfig Json            @default("{}") @map("theme_config")
+  status      PortfolioStatus @default(draft)
+  isPublic    Boolean         @default(false) @map("is_public")
+  viewCount   Int             @default(0) @map("view_count")
+  publishedAt DateTime?       @map("published_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template  Template?           @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  sections  PortfolioSection[]
+  snapshots PortfolioSnapshot[]
+
+  @@index([userId])
+  @@map("portfolios")
+}
+
+model PortfolioSection {
+  id          String      @id @default(uuid()) @map("section_id") @db.Uuid
+  portfolioId String      @map("portfolio_id") @db.Uuid
+  type        SectionType
+  contentJson Json        @default("{}") @map("content_json")
+  orderIndex  Int         @map("order_index")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, orderIndex])
+  @@map("portfolio_sections")
+}
+
+/// Immutable copy of a portfolio taken at publish time; the public page reads
+/// only snapshots, so editing a draft never changes what visitors see (FR-PF-07).
+model PortfolioSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  portfolioId String   @map("portfolio_id") @db.Uuid
+  contentJson Json     @map("content_json")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, createdAt])
+  @@map("portfolio_snapshots")
+}
+
+model Cv {
+  id             String    @id @default(uuid()) @map("cv_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  templateId     String?   @map("template_id") @db.Uuid
+  title          String    @db.VarChar(150)
+  contentJson    Json      @default("{}") @map("content_json")
+  lastExportedAt DateTime? @map("last_exported_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template Template? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("cvs")
+}
+
+/// FR-22 / plan §11.3: one row per AI request. Never stores keys or headers.
+model AiGeneration {
+  id            String             @id @default(uuid()) @db.Uuid
+  userId        String?            @map("user_id") @db.Uuid
+  kind          String             @db.VarChar(30)
+  provider      String             @db.VarChar(20)
+  model         String             @db.VarChar(100)
+  promptVersion String             @map("prompt_version") @db.VarChar(20)
+  language      String             @db.VarChar(5)
+  inputHash     String             @map("input_hash") @db.Char(64)
+  outputJson    Json?              @map("output_json")
+  status        AiGenerationStatus
+  errorCode     String?            @map("error_code") @db.VarChar(50)
+  usedFallback  Boolean            @default(false) @map("used_fallback")
+  inputTokens   Int?               @map("input_tokens")
+  outputTokens  Int?               @map("output_tokens")
+  latencyMs     Int                @map("latency_ms")
+  createdAt     DateTime           @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([inputHash, promptVersion, language])
+  @@map("ai_generations")
+}

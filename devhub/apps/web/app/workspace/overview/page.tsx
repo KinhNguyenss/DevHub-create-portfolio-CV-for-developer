@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { Card, ComingSoon, PageHeader } from "@/components/workspace/page-header";
 import { useOnboardingDraft } from "@/lib/onboarding-draft";
+import { useSession } from "@/lib/session";
 import { findTemplate } from "@/lib/templates";
 
 export default function OverviewPage() {
   const [draft] = useOnboardingDraft();
-  const firstName = draft.fullName.trim().split(/\s+/).pop() || "bạn";
+  const { user } = useSession();
+  const firstName = (user?.fullName ?? draft.fullName).trim().split(/\s+/).pop() || "bạn";
 
   // Progress is derived from what the user has actually filled in.
   const steps = [
