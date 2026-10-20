@@ -1,0 +1,259 @@
+import { ForbiddenException, Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { AuthTokenPurpose, GithubProfile, User } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import type { AuthSession, AuthUser, LoginRequest, RegisterRequest } from '@devhub/shared-types';
+import { encryptSecret, randomToken, sha256 } from '../common/crypto.js';
+import { frontendOrigin } from '../common/frontend.js';
+import type { Env } from '../config/env.js';
+import { MailService } from '../mail/mail.service.js';
+import { resetPasswordMail, verifyEmailMail } from '../mail/templates.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { GithubIdentity } from './github-oauth.service.js';
+import { ACCESS_TTL_SECONDS, TokenService } from './token.service.js';
+
+export const MAX_FAILED_LOGINS = 5;
+export const LOCK_MS = 15 * 60 * 1000;
+export const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+export const RESET_TTL_MS = 60 * 60 * 1000;
+
+export const MSG = {
+  registered: 'Đăng ký thành công. Vui lòng kiểm tra email để xác thực tài khoản.',
+  verificationSent: 'Nếu email tồn tại và chưa xác thực, chúng tôi đã gửi lại liên kết xác thực.',
+  verified: 'Email đã được xác thực. Bạn có thể đăng nhập.',
+  resetSent: 'Nếu email tồn tại, chúng tôi đã gửi liên kết đặt lại mật khẩu.',
+  resetDone: 'Mật khẩu đã được đặt lại. Vui lòng đăng nhập.',
+  badCredentials: 'Email hoặc mật khẩu không đúng',
+  locked: 'Tài khoản tạm khóa 15 phút do đăng nhập sai nhiều lần',
+  unverified: 'Vui lòng xác thực email trước khi đăng nhập',
+  badLink: 'Liên kết không hợp lệ hoặc đã hết hạn',
+  sessionExpired: 'Phiên đăng nhập đã hết hạn',
+} as const;
+
+export interface IssuedSession {
+  session: AuthSession;
+  refreshToken: string;
+}
+
+type UserWithGithub = User & { githubProfile: Pick<GithubProfile, 'login'> | null };
+
+export function toAuthUser(user: UserWithGithub): AuthUser {
+  return {
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    avatarUrl: user.avatarUrl,
+    role: user.role,
+    githubLogin: user.githubProfile?.login ?? null,
+  };
+}
+
+@Injectable()
+export class AuthService {
+  private readonly logger = new Logger('Auth');
+  private readonly bcryptCost: number;
+  /** Compared against when the email is unknown so response time does not reveal it. */
+  private readonly dummyHash: string;
+
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(TokenService) private readonly tokens: TokenService,
+    @Inject(MailService) private readonly mail: MailService,
+    @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
+  ) {
+    this.bcryptCost = config.get('NODE_ENV', { infer: true }) === 'test' ? 4 : 12;
+    this.dummyHash = bcrypt.hashSync(randomToken(), this.bcryptCost);
+  }
+
+  private link(path: string, token: string): string {
+    return `${frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }))}${path}?token=${token}`;
+  }
+
+  private async createOneTimeToken(userId: string, purpose: AuthTokenPurpose, ttlMs: number): Promise<string> {
+    const token = randomToken();
+    await this.prisma.$transaction([
+      // Only the newest link of each kind works.
+      this.prisma.authToken.updateMany({ where: { userId, purpose, usedAt: null }, data: { usedAt: new Date() } }),
+      this.prisma.authToken.create({ data: { userId, purpose, tokenHash: sha256(token), expiresAt: new Date(Date.now() + ttlMs) } }),
+    ]);
+    return token;
+  }
+
+  /** Marks the token used and returns its user id, or throws if invalid/expired/used. */
+  private async consumeOneTimeToken(token: string, purpose: AuthTokenPurpose): Promise<string> {
+    const row = await this.prisma.authToken.findUnique({ where: { tokenHash: sha256(token) } });
+    if (!row || row.purpose !== purpose || row.usedAt || row.expiresAt.getTime() <= Date.now()) throw new ForbiddenException(MSG.badLink);
+    const claimed = await this.prisma.authToken.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
+    if (claimed.count === 0) throw new ForbiddenException(MSG.badLink);
+    return row.userId;
+  }
+
+  private async sendVerification(user: Pick<User, 'id' | 'email' | 'fullName'>): Promise<void> {
+    const token = await this.createOneTimeToken(user.id, 'verify_email', VERIFY_TTL_MS);
+    await this.mail.send(verifyEmailMail(user.email, user.fullName, this.link('/verify-email', token)));
+  }
+
+  // The response is identical whether or not the email is taken (no account enumeration).
+  async register(input: RegisterRequest): Promise<string> {
+    const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
+    if (existing) {
+      if (existing.status === 'unverified' && !existing.deletedAt) await this.sendVerification(existing);
+      return MSG.registered;
+    }
+    const passwordHash = await bcrypt.hash(input.password, this.bcryptCost);
+    const user = await this.prisma.user
+      .create({ data: { fullName: input.name, email: input.email, passwordHash, authProvider: 'local' } })
+      .catch((err: { code?: string }) => {
+        if (err.code === 'P2002') return null; // registered concurrently
+        throw err;
+      });
+    if (user) await this.sendVerification(user);
+    return MSG.registered;
+  }
+
+  async resendVerification(email: string): Promise<string> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (user && user.status === 'unverified' && !user.deletedAt) await this.sendVerification(user);
+    return MSG.verificationSent;
+  }
+
+  async verifyEmail(token: string): Promise<string> {
+    const userId = await this.consumeOneTimeToken(token, 'verify_email');
+    await this.prisma.user.updateMany({ where: { id: userId, status: 'unverified' }, data: { status: 'active' } });
+    return MSG.verified;
+  }
+
+  async login(input: LoginRequest): Promise<IssuedSession> {
+    const user = await this.prisma.user.findUnique({ where: { email: input.email }, include: { githubProfile: { select: { login: true } } } });
+    if (!user || !user.passwordHash || user.deletedAt) {
+      await bcrypt.compare(input.password, this.dummyHash);
+      throw new UnauthorizedException(MSG.badCredentials);
+    }
+    if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) throw new ForbiddenException(MSG.locked);
+
+    if (!(await bcrypt.compare(input.password, user.passwordHash))) {
+      const failed = user.failedLoginCount + 1;
+      const lock = failed >= MAX_FAILED_LOGINS;
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: lock ? { failedLoginCount: 0, lockedUntil: new Date(Date.now() + LOCK_MS) } : { failedLoginCount: failed },
+      });
+      if (lock) this.logger.warn(`Account locked after ${MAX_FAILED_LOGINS} failed logins: ${user.id}`);
+      throw lock ? new ForbiddenException(MSG.locked) : new UnauthorizedException(MSG.badCredentials);
+    }
+    // Checked only after the password matched, so it reveals nothing to a guesser.
+    if (user.status === 'unverified') throw new ForbiddenException(MSG.unverified);
+
+    if (user.failedLoginCount > 0 || user.lockedUntil) {
+      await this.prisma.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
+    }
+    return this.issueSession(user);
+  }
+
+  async refresh(refreshToken: string): Promise<IssuedSession> {
+    const rotated = await this.tokens.rotateRefresh(refreshToken);
+    if (!rotated) throw new UnauthorizedException(MSG.sessionExpired);
+    const user = await this.prisma.user.findUnique({ where: { id: rotated.userId }, include: { githubProfile: { select: { login: true } } } });
+    if (!user || user.deletedAt) {
+      await this.tokens.revokeAllForUser(rotated.userId);
+      throw new UnauthorizedException(MSG.sessionExpired);
+    }
+    return { session: this.sessionFor(user), refreshToken: rotated.token };
+  }
+
+  async logout(refreshToken: string | undefined): Promise<void> {
+    if (refreshToken) await this.tokens.revokeByToken(refreshToken);
+  }
+
+  async forgotPassword(email: string): Promise<string> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (user && !user.deletedAt) {
+      const token = await this.createOneTimeToken(user.id, 'reset_password', RESET_TTL_MS);
+      await this.mail.send(resetPasswordMail(user.email, user.fullName, this.link('/reset-password', token)));
+    }
+    return MSG.resetSent;
+  }
+
+  async resetPassword(token: string, password: string): Promise<string> {
+    const userId = await this.consumeOneTimeToken(token, 'reset_password');
+    const passwordHash = await bcrypt.hash(password, this.bcryptCost);
+    await this.prisma.user.update({
+      where: { id: userId },
+      // Following the emailed link also proves the address, so verify it too.
+      data: { passwordHash, failedLoginCount: 0, lockedUntil: null, status: 'active' },
+    });
+    await this.tokens.revokeAllForUser(userId);
+    return MSG.resetDone;
+  }
+
+  async me(userId: string): Promise<AuthUser> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, include: { githubProfile: { select: { login: true } } } });
+    if (!user || user.deletedAt) throw new UnauthorizedException(MSG.sessionExpired);
+    return toAuthUser(user);
+  }
+
+  /**
+   * Signs in with GitHub. Links by GitHub id first, then by GitHub's verified
+   * primary email (an existing local account gets linked and verified), else
+   * creates a new account.
+   */
+  async loginWithGithub(identity: GithubIdentity): Promise<IssuedSession> {
+    const key = this.config.get('TOKEN_ENCRYPTION_KEY', { infer: true });
+    const profileData = {
+      githubId: identity.githubId,
+      login: identity.login,
+      name: identity.name,
+      bio: identity.bio,
+      avatarUrl: identity.avatarUrl,
+      htmlUrl: identity.htmlUrl,
+      publicRepos: identity.publicRepos,
+      followers: identity.followers,
+      accessTokenEnc: encryptSecret(identity.accessToken, key),
+      tokenScope: identity.scope,
+    };
+
+    const linked = await this.prisma.githubProfile.findUnique({ where: { githubId: identity.githubId }, select: { userId: true } });
+    let userId = linked?.userId;
+    if (userId) {
+      await this.prisma.githubProfile.update({ where: { githubId: identity.githubId }, data: profileData });
+    } else {
+      if (!identity.verifiedEmail) throw new ForbiddenException('Tài khoản GitHub cần có email chính đã xác thực');
+      const byEmail = await this.prisma.user.findUnique({ where: { email: identity.verifiedEmail }, include: { githubProfile: true } });
+      if (byEmail?.githubProfile) throw new ForbiddenException('Email này đã liên kết với một tài khoản GitHub khác');
+      if (byEmail) {
+        userId = byEmail.id;
+        await this.prisma.$transaction([
+          this.prisma.githubProfile.create({ data: { ...profileData, userId } }),
+          this.prisma.user.update({
+            where: { id: userId },
+            data: { status: byEmail.status === 'unverified' ? 'active' : undefined, avatarUrl: byEmail.avatarUrl ?? identity.avatarUrl },
+          }),
+        ]);
+      } else {
+        const created = await this.prisma.user.create({
+          data: {
+            fullName: (identity.name ?? identity.login).slice(0, 100),
+            email: identity.verifiedEmail,
+            authProvider: 'github',
+            status: 'active',
+            avatarUrl: identity.avatarUrl,
+            githubProfile: { create: profileData },
+          },
+        });
+        userId = created.id;
+      }
+    }
+
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { githubProfile: { select: { login: true } } } });
+    if (user.deletedAt) throw new ForbiddenException('Tài khoản đã bị xóa');
+    return this.issueSession(user);
+  }
+
+  private async issueSession(user: UserWithGithub): Promise<IssuedSession> {
+    return { session: this.sessionFor(user), refreshToken: await this.tokens.issueRefresh(user.id) };
+  }
+
+  private sessionFor(user: UserWithGithub): AuthSession {
+    return { accessToken: this.tokens.signAccess(user), expiresIn: ACCESS_TTL_SECONDS, user: toAuthUser(user) };
+  }
+}

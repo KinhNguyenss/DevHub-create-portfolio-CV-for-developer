@@ -1,0 +1,159 @@
+import { Body, Controller, Get, HttpCode, HttpException, Inject, Logger, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
+import type { CookieOptions, Request, Response } from 'express';
+import {
+  type AuthSession,
+  type AuthUser,
+  emailOnlySchema,
+  loginSchema,
+  type MessageResponse,
+  registerSchema,
+  resetPasswordSchema,
+  tokenOnlySchema,
+} from '@devhub/shared-types';
+import { readCookie } from '../common/cookies.js';
+import { randomToken, safeEqual } from '../common/crypto.js';
+import { frontendOrigin } from '../common/frontend.js';
+import { parseBody } from '../common/validate.js';
+import type { Env } from '../config/env.js';
+import { AuthService, type IssuedSession } from './auth.service.js';
+import { GithubOAuthService } from './github-oauth.service.js';
+import { CurrentUser, JwtAuthGuard, type Principal } from './jwt-auth.guard.js';
+import { REFRESH_TTL_MS } from './token.service.js';
+
+export const REFRESH_COOKIE = 'devhub_rt';
+export const OAUTH_STATE_COOKIE = 'devhub_oauth_state';
+// Paths as the browser sees them: the web app proxies /api/* to this API.
+const REFRESH_COOKIE_PATH = '/api/auth';
+const OAUTH_COOKIE_PATH = '/api/auth/github';
+
+// Brute-force-sensitive routes. Note: behind the Vercel proxy many users can
+// share an IP, so this stays moderate; account lockout is the real defence.
+const STRICT = { default: { limit: 20, ttl: 60_000 } };
+
+@Controller('auth')
+export class AuthController {
+  private readonly logger = new Logger('Auth');
+  private readonly secure: boolean;
+
+  constructor(
+    @Inject(AuthService) private readonly auth: AuthService,
+    @Inject(GithubOAuthService) private readonly github: GithubOAuthService,
+    @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
+  ) {
+    this.secure = config.get('NODE_ENV', { infer: true }) === 'production';
+  }
+
+  private refreshCookie(): CookieOptions {
+    return { httpOnly: true, secure: this.secure, sameSite: 'strict', path: REFRESH_COOKIE_PATH };
+  }
+
+  private startSession(res: Response, issued: IssuedSession): AuthSession {
+    res.cookie(REFRESH_COOKIE, issued.refreshToken, { ...this.refreshCookie(), maxAge: REFRESH_TTL_MS });
+    res.setHeader('Cache-Control', 'no-store');
+    return issued.session;
+  }
+
+  @Throttle(STRICT)
+  @Post('register')
+  async register(@Body() body: unknown): Promise<MessageResponse> {
+    return { message: await this.auth.register(parseBody(registerSchema, body)) };
+  }
+
+  @Throttle(STRICT)
+  @Post('verify-email')
+  @HttpCode(200)
+  async verifyEmail(@Body() body: unknown): Promise<MessageResponse> {
+    return { message: await this.auth.verifyEmail(parseBody(tokenOnlySchema, body).token) };
+  }
+
+  @Throttle(STRICT)
+  @Post('resend-verification')
+  @HttpCode(200)
+  async resendVerification(@Body() body: unknown): Promise<MessageResponse> {
+    return { message: await this.auth.resendVerification(parseBody(emailOnlySchema, body).email) };
+  }
+
+  @Throttle(STRICT)
+  @Post('login')
+  @HttpCode(200)
+  async login(@Body() body: unknown, @Res({ passthrough: true }) res: Response): Promise<AuthSession> {
+    return this.startSession(res, await this.auth.login(parseBody(loginSchema, body)));
+  }
+
+  @Post('refresh')
+  @HttpCode(200)
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<AuthSession> {
+    try {
+      return this.startSession(res, await this.auth.refresh(readCookie(req.headers.cookie, REFRESH_COOKIE) ?? ''));
+    } catch (err) {
+      res.clearCookie(REFRESH_COOKIE, this.refreshCookie());
+      throw err;
+    }
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    await this.auth.logout(readCookie(req.headers.cookie, REFRESH_COOKIE));
+    res.clearCookie(REFRESH_COOKIE, this.refreshCookie());
+  }
+
+  @Throttle(STRICT)
+  @Post('forgot-password')
+  @HttpCode(200)
+  async forgotPassword(@Body() body: unknown): Promise<MessageResponse> {
+    return { message: await this.auth.forgotPassword(parseBody(emailOnlySchema, body).email) };
+  }
+
+  @Throttle(STRICT)
+  @Post('reset-password')
+  @HttpCode(200)
+  async resetPassword(@Body() body: unknown): Promise<MessageResponse> {
+    const { token, password } = parseBody(resetPasswordSchema, body);
+    return { message: await this.auth.resetPassword(token, password) };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  me(@CurrentUser() user: Principal): Promise<AuthUser> {
+    return this.auth.me(user.id);
+  }
+
+  @Throttle(STRICT)
+  @Get('github')
+  githubStart(@Res() res: Response): void {
+    const state = randomToken();
+    // Lax, not Strict: the cookie must come back on GitHub's top-level redirect.
+    res.cookie(OAUTH_STATE_COOKIE, state, { httpOnly: true, secure: this.secure, sameSite: 'lax', path: OAUTH_COOKIE_PATH, maxAge: 10 * 60 * 1000 });
+    res.redirect(302, this.github.authorizeUrl(state));
+  }
+
+  @Throttle(STRICT)
+  @Get('github/callback')
+  async githubCallback(
+    @Query('code') code: unknown,
+    @Query('state') state: unknown,
+    @Query('error') error: unknown,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
+    const expected = readCookie(req.headers.cookie, OAUTH_STATE_COOKIE);
+    res.clearCookie(OAUTH_STATE_COOKIE, { httpOnly: true, secure: this.secure, sameSite: 'lax', path: OAUTH_COOKIE_PATH });
+    const fail = (reason: string) => res.redirect(302, `${web}/login?error=${reason}`);
+
+    if (error) return fail('github_denied');
+    if (typeof code !== 'string' || typeof state !== 'string' || !expected || !safeEqual(state, expected)) return fail('github_state');
+    try {
+      const identity = await this.github.exchangeCode(code);
+      this.startSession(res, await this.auth.loginWithGithub(identity));
+      res.redirect(302, `${web}/auth/callback`);
+    } catch (err) {
+      const status = err instanceof HttpException ? err.getStatus() : 500;
+      if (status !== 403) this.logger.error(`GitHub sign-in failed: ${err instanceof Error ? err.message : 'unknown'}`);
+      fail(status === 403 ? 'github_email' : 'github_failed');
+    }
+  }
+}
