@@ -7,5 +7,8 @@ export default defineConfig({
     root: './',
     env: testEnv,
     include: ['**/*.e2e-spec.ts'],
+    globalSetup: ['./test/global-setup.ts'],
+    hookTimeout: 60_000,
+    testTimeout: 30_000,
   },
 });

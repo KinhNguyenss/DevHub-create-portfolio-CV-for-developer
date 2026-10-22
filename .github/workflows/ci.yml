@@ -25,6 +25,20 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    # Throwaway database for the auth e2e tests (never a Neon branch).
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: devhub
+          POSTGRES_PASSWORD: devhub
+          POSTGRES_DB: devhub_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U devhub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: devhub
@@ -41,11 +55,57 @@ jobs:
           cache: npm
           cache-dependency-path: devhub/package-lock.json
       - run: npm ci
+      # Prisma types are generated, not committed (Render does the same in its build).
+      - run: npm run db:generate -w @devhub/api
       - run: npm audit --audit-level=high --omit=dev
       - run: npx turbo run typecheck
       - run: npx turbo run lint
       - run: npx turbo run test
       - run: npm run test:e2e -w @devhub/api
+        env:
+          TEST_DATABASE_URL: postgresql://devhub:devhub@localhost:5432/devhub_test
       - run: npx turbo run build
       - name: Scan web bundle for leaked keys
         run: node scripts/scan-secrets.mjs --dir apps/web/.next/static
+
+  deploy-web:
+    environment: production
+    needs: [secrets, build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devhub
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Vercel secrets
+        id: vercel_ready
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping Vercel deploy: missing VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID secret."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.vercel_ready.outputs.ready == 'true'
+        with:
+          node-version: 24
+      - name: Deploy to Vercel Production
+        if: steps.vercel_ready.outputs.ready == 'true'
+        run: npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"
+      - name: Trigger Render Backend Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" >/dev/null
+          else
+            echo "::notice::Skipping Render deploy hook: RENDER_DEPLOY_HOOK_URL secret not set."
+          fi
+
+
