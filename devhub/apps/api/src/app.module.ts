@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { validateEnv } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
+import { GithubModule } from './github/github.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -22,6 +23,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     PrismaModule,
     MailModule,
     AuthModule,
+    GithubModule,
   ],
   controllers: [HealthController],
   providers: [

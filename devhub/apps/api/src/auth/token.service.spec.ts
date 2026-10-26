@@ -59,6 +59,15 @@ describe('TokenService', () => {
     expect(() => svc.verifyAccess(none)).toThrow();
   });
 
+  it('issues GitHub link tickets that cannot be used as access tokens', () => {
+    const { svc } = setup();
+    const ticket = svc.signLinkTicket('u1');
+    expect(svc.verifyLinkTicket(ticket)).toBe('u1');
+    expect(() => svc.verifyAccess(ticket)).toThrow();
+    expect(svc.verifyLinkTicket(svc.signAccess({ id: 'u1', role: 'developer' }))).toBeNull();
+    expect(svc.verifyLinkTicket('garbage')).toBeNull();
+  });
+
   it('stores only a hash of refresh tokens', async () => {
     const { svc, rows } = setup();
     const token = await svc.issueRefresh('u1');
