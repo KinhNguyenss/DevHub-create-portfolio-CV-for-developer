@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { refreshSession, useSession } from "@/lib/session";
+import { refreshSession, safeNext, useSession } from "@/lib/session";
 
 // GitHub sign-in lands here after the API has set the refresh cookie; exchange
 // it for an access token, then continue to the workspace.
@@ -12,7 +12,8 @@ export default function AuthCallbackPage() {
   const { status } = useSession();
 
   useEffect(() => {
-    refreshSession().then((ok) => ok && router.replace("/workspace/overview"));
+    const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+    refreshSession().then((ok) => ok && router.replace(next));
   }, [router]);
 
   const failed = status === "anonymous" || status === "offline";
