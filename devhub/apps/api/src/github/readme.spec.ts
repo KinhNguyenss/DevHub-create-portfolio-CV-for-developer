@@ -17,6 +17,7 @@ describe('redactSensitive', () => {
     [`openai ${OPENAI_KEY}`, 'openai [redacted]'],
     ['call +84 912 345 678 now', 'call [phone] now'],
     ['call 0912-345-678 now', 'call [phone] now'],
+    ['gọi +84 912 345 678.', 'gọi [phone].'],
     ['db postgres://user:pa55@host/db', 'db postgres://host/db'],
   ])('%s', (input, expected) => {
     expect(redactSensitive(input)).toBe(expected);

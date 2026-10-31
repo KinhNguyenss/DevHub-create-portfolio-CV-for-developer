@@ -24,7 +24,7 @@ export function redactSensitive(text: string): string {
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]');
   for (const p of SECRET_PATTERNS) out = out.replace(p, '[redacted]');
   // Phone numbers: +84 912 345 678, 0912-345-678, (028) 3822 1234 …
-  return out.replace(/(?<![\w.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?)?\d{2,4}(?:[\s.-]?\d{3,4}){2,3}(?![\w.])/g, (m) =>
+  return out.replace(/(?<![\w.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?)?\d{2,4}(?:[\s.-]?\d{3,4}){2,3}(?!\w|\.\d)/g, (m) =>
     m.replace(/\D/g, '').length >= 9 ? '[phone]' : m,
   );
 }
