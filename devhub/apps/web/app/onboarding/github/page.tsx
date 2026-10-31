@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConnectGithubButton } from "@/components/onboarding/connect-github-button";
 import { WizardHeader } from "@/components/onboarding/wizard-header";
 
 const BENEFITS = [
@@ -51,10 +52,7 @@ export default function OnboardingGithubPage() {
               </div>
 
               <div className="space-y-4 pt-2">
-                {/* GitHub OAuth arrives in stage 4. */}
-                <button type="button" disabled className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-on-surface text-background font-semibold text-sm opacity-60 cursor-not-allowed">
-                  Kết nối với GitHub (sắp có)
-                </button>
+                <ConnectGithubButton />
                 <Link href="/onboarding/profile" className="block w-full py-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-sm font-medium transition-colors">
                   Tiếp tục, kết nối sau →
                 </Link>

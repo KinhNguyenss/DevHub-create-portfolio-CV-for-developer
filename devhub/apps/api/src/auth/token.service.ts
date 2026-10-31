@@ -12,6 +12,9 @@ export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 /** Two tabs refreshing at once: the loser gets a 401 but the family is not revoked. */
 export const REUSE_GRACE_MS = 10_000;
 
+export const LINK_TICKET_AUDIENCE = 'github-link';
+export const LINK_TICKET_TTL_SECONDS = 5 * 60;
+
 export interface AccessPayload {
   sub: string;
   role: UserRole;
@@ -31,9 +34,25 @@ export class TokenService {
 
   /** Throws if the token is invalid or expired. */
   verifyAccess(token: string): AccessPayload {
-    const payload = this.jwt.verify<AccessPayload & { exp: number }>(token, { algorithms: ['HS256'] });
-    if (typeof payload.sub !== 'string') throw new Error('Invalid access token');
+    const payload = this.jwt.verify<AccessPayload & { exp: number; aud?: unknown }>(token, { algorithms: ['HS256'] });
+    // Tickets share the signing key; their audience keeps them from working as access tokens.
+    if (typeof payload.sub !== 'string' || payload.aud !== undefined) throw new Error('Invalid access token');
     return { sub: payload.sub, role: payload.role };
+  }
+
+  /** Short-lived ticket that lets a signed-in user attach GitHub to their account. */
+  signLinkTicket(userId: string): string {
+    return this.jwt.sign({ sub: userId }, { expiresIn: LINK_TICKET_TTL_SECONDS, audience: LINK_TICKET_AUDIENCE });
+  }
+
+  /** Returns the user id, or null if the ticket is invalid or expired. */
+  verifyLinkTicket(ticket: string): string | null {
+    try {
+      const p = this.jwt.verify<{ sub?: unknown }>(ticket, { algorithms: ['HS256'], audience: LINK_TICKET_AUDIENCE });
+      return typeof p.sub === 'string' ? p.sub : null;
+    } catch {
+      return null;
+    }
   }
 
   /** Refresh tokens are opaque; only an HMAC (keyed by JWT_REFRESH_SECRET) is stored. */

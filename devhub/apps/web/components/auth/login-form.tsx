@@ -7,19 +7,14 @@ import type { AuthSession } from "@devhub/shared-types";
 import { AuthHeading, Divider, Field, FormError, GithubButton, SubmitButton } from "@/components/auth/auth-form-parts";
 import { ResendVerification } from "@/components/auth/resend-verification";
 import { ApiError, apiPost, errorMessage } from "@/lib/api";
+import { GITHUB_RESULT_MESSAGES } from "@/lib/github";
 import { safeNext, setSession } from "@/lib/session";
 
-const GITHUB_ERRORS: Record<string, string> = {
-  github_denied: "Bạn đã hủy đăng nhập với GitHub.",
-  github_state: "Phiên đăng nhập GitHub đã hết hạn. Vui lòng thử lại.",
-  github_email: "Tài khoản GitHub cần có email chính đã xác thực, hoặc email này đã liên kết với tài khoản GitHub khác.",
-  github_failed: "Không đăng nhập được với GitHub. Vui lòng thử lại sau.",
-};
 
 export function LoginForm({ next, errorCode }: { next?: string; errorCode?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(errorCode ? (GITHUB_ERRORS[errorCode] ?? null) : null);
+  const [error, setError] = useState<string | null>(errorCode && errorCode !== "connected" ? (GITHUB_RESULT_MESSAGES[errorCode] ?? null) : null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
