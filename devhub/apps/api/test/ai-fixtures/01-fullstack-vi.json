@@ -1,0 +1,59 @@
+{
+  "id": "01-fullstack-vi",
+  "note": "Hồ sơ đầy đủ, nhiều ngôn ngữ, README tiếng Việt",
+  "profile": {
+    "login": "an-nguyen",
+    "name": "Nguyễn Văn An",
+    "bio": "Full-stack developer, thích TypeScript và Go.",
+    "followers": 42,
+    "publicRepos": 18
+  },
+  "repos": [
+    {
+      "name": "shop-api",
+      "description": "REST API bán hàng dùng NestJS và PostgreSQL",
+      "language": "TypeScript",
+      "topics": [
+        "nestjs",
+        "postgresql",
+        "docker"
+      ],
+      "stars": 120,
+      "forks": 14,
+      "readmeExcerpt": "Shop API\nAPI bán hàng viết bằng NestJS, Prisma và PostgreSQL. Có xác thực JWT, phân trang và kiểm thử bằng Jest. Chạy bằng Docker Compose.",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    },
+    {
+      "name": "url-shortener",
+      "description": "Rút gọn link hiệu năng cao",
+      "language": "Go",
+      "topics": [
+        "golang",
+        "redis"
+      ],
+      "stars": 85,
+      "forks": 9,
+      "readmeExcerpt": "Dịch vụ rút gọn URL viết bằng Go, lưu trữ bằng Redis, xử lý hàng nghìn request mỗi giây.",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    },
+    {
+      "name": "portfolio-next",
+      "description": "Trang cá nhân",
+      "language": "TypeScript",
+      "topics": [
+        "nextjs",
+        "tailwindcss"
+      ],
+      "stars": 12,
+      "forks": 2,
+      "readmeExcerpt": "Trang portfolio dùng Next.js và Tailwind CSS, triển khai trên Vercel.",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    }
+  ]
+}

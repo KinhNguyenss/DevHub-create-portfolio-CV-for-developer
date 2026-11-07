@@ -1,0 +1,25 @@
+{
+  "id": "08-badges-only",
+  "note": "README chỉ có ảnh/badge (sau khi làm sạch gần như rỗng)",
+  "profile": {
+    "login": "badge-lover",
+    "name": null,
+    "bio": null,
+    "followers": 0,
+    "publicRepos": 1
+  },
+  "repos": [
+    {
+      "name": "awesome-lib",
+      "description": null,
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 3,
+      "forks": 0,
+      "readmeExcerpt": "[![npm](https://img.shields.io/npm/v/x.svg)](https://npm) ![build](https://ci/badge.svg)",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    }
+  ]
+}

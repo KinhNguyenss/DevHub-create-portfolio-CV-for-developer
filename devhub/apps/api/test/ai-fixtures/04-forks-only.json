@@ -1,0 +1,37 @@
+{
+  "id": "04-forks-only",
+  "note": "Chỉ có repo fork",
+  "profile": {
+    "login": "forker",
+    "name": null,
+    "bio": null,
+    "followers": 0,
+    "publicRepos": 3
+  },
+  "repos": [
+    {
+      "name": "react",
+      "description": null,
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "readmeExcerpt": null,
+      "isFeatured": false,
+      "isVisible": true,
+      "isFork": true
+    },
+    {
+      "name": "vscode",
+      "description": null,
+      "language": "TypeScript",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "readmeExcerpt": null,
+      "isFeatured": false,
+      "isVisible": true,
+      "isFork": true
+    }
+  ]
+}

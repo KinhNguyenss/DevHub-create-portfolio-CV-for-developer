@@ -1,0 +1,43 @@
+{
+  "id": "02-data-science-en",
+  "note": "Python/ML, README tiếng Anh",
+  "profile": {
+    "login": "mai-data",
+    "name": "Tran Mai",
+    "bio": "Data analyst learning machine learning",
+    "followers": 15,
+    "publicRepos": 7
+  },
+  "repos": [
+    {
+      "name": "churn-prediction",
+      "description": "Customer churn prediction with scikit-learn",
+      "language": "Jupyter Notebook",
+      "topics": [
+        "machine-learning",
+        "pandas"
+      ],
+      "stars": 30,
+      "forks": 6,
+      "readmeExcerpt": "Predicts customer churn using pandas, scikit-learn and XGBoost. Includes exploratory analysis notebooks and a model comparison.",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    },
+    {
+      "name": "covid-dashboard",
+      "description": "Interactive dashboard",
+      "language": "Python",
+      "topics": [
+        "dash",
+        "plotly"
+      ],
+      "stars": 8,
+      "forks": 1,
+      "readmeExcerpt": "A dashboard built with Dash and Plotly that visualises public COVID-19 data.",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    }
+  ]
+}
