@@ -1,0 +1,27 @@
+{
+  "id": "07-japanese-readme",
+  "note": "README tiếng Nhật",
+  "profile": {
+    "login": "kenji-dev",
+    "name": "Kenji",
+    "bio": null,
+    "followers": 5,
+    "publicRepos": 1
+  },
+  "repos": [
+    {
+      "name": "tango-cards",
+      "description": "単語カードアプリ",
+      "language": "Kotlin",
+      "topics": [
+        "android"
+      ],
+      "stars": 9,
+      "forks": 0,
+      "readmeExcerpt": "日本語の単語を覚えるためのAndroidアプリです。KotlinとJetpack Composeで作りました。",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    }
+  ]
+}
