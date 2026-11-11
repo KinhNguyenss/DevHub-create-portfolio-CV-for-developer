@@ -37,11 +37,18 @@ describe.skipIf(!dbUrl)('AI drafts (e2e, database, mock provider)', () => {
     configureApp(app);
     await app.init();
     prisma = app.get(PrismaService);
-    await prisma.user.deleteMany({ where: { email: { endsWith: `@${DOMAIN}` } } });
+    await cleanup();
   });
 
+  // AI log rows outlive their user (onDelete: SetNull) and the cache is shared by input hash,
+  // so rows from an earlier run must go too or the first call would be a cache hit.
+  async function cleanup(): Promise<void> {
+    await prisma.aiGeneration.deleteMany({ where: { OR: [{ user: { email: { endsWith: `@${DOMAIN}` } } }, { userId: null }] } });
+    await prisma.user.deleteMany({ where: { email: { endsWith: `@${DOMAIN}` } } });
+  }
+
   afterAll(async () => {
-    await prisma?.user.deleteMany({ where: { email: { endsWith: `@${DOMAIN}` } } });
+    if (prisma) await cleanup();
     await app?.close();
   });
 
@@ -71,6 +78,9 @@ describe.skipIf(!dbUrl)('AI drafts (e2e, database, mock provider)', () => {
 
     const again = await http().post('/ai/generate').set(auth).send({ kind: 'summary', language: 'vi' }).expect(200);
     expect(again.body).toMatchObject({ source: 'cache', output: first.body.output });
+    // "Sinh lại" skips the cache and asks the provider again.
+    const fresh = await http().post('/ai/generate').set(auth).send({ kind: 'summary', language: 'vi', fresh: true }).expect(200);
+    expect(fresh.body.source).toBe('mock');
 
     const skills = await http().post('/ai/generate').set(auth).send({ kind: 'skills', language: 'en' }).expect(200);
     expect(skills.body.output.skills).toEqual(expect.arrayContaining(['TypeScript', 'Go', 'NestJS', 'PostgreSQL']));
@@ -78,17 +88,17 @@ describe.skipIf(!dbUrl)('AI drafts (e2e, database, mock provider)', () => {
     expect(projects.body.output.projects.map((p: { repo: string }) => p.repo).sort()).toEqual(['cli', 'shop-api']);
     expect(JSON.stringify(projects.body)).not.toContain('HACKED');
 
-    // Cache hits are free: 3 generations used.
-    expect((await http().get('/ai/quota').set(auth).expect(200)).body).toEqual({ used: 3, limit: 10 });
+    // Cache hits are free: 4 generations used (the fresh one counts).
+    expect((await http().get('/ai/quota').set(auth).expect(200)).body).toEqual({ used: 4, limit: 10 });
 
     const rows = await prisma.aiGeneration.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
-    expect(rows.map((r) => r.status)).toEqual(['success', 'cached', 'success', 'success']);
+    expect(rows.map((r) => r.status)).toEqual(['success', 'cached', 'success', 'success', 'success']);
     expect(rows[0]).toMatchObject({ provider: 'mock', model: 'mock-1', promptVersion: 'summary.v1', language: 'vi' });
     expect(rows[0]!.inputHash).toMatch(/^[0-9a-f]{64}$/);
 
     // Use up the daily quota: the next request is served by the rules generator.
     await prisma.aiGeneration.createMany({
-      data: Array.from({ length: 7 }, () => ({ userId, kind: 'skills', provider: 'mock', model: 'mock-1', promptVersion: 'x', language: 'en', inputHash: '0'.repeat(64), status: 'success' as const, latencyMs: 1 })),
+      data: Array.from({ length: 6 }, () => ({ userId, kind: 'skills', provider: 'mock', model: 'mock-1', promptVersion: 'x', language: 'en', inputHash: '0'.repeat(64), status: 'success' as const, latencyMs: 1 })),
     });
     const limited = await http().post('/ai/generate').set(auth).send({ kind: 'summary', language: 'en' }).expect(200);
     expect(limited.body).toMatchObject({ source: 'rules', usedFallback: true });

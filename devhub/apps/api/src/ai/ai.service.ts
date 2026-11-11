@@ -92,15 +92,15 @@ export class AiService {
     return buildAiInput(kind, profile, profile.repos);
   }
 
-  async generate<K extends AiKind>(userId: string, kind: K, language: AiLanguage): Promise<AiDraft<K>> {
+  async generate<K extends AiKind>(userId: string, kind: K, language: AiLanguage, fresh = false): Promise<AiDraft<K>> {
     const started = Date.now();
     const input = await this.loadInput(userId, kind);
     const spec = PROMPTS[kind];
     const hash = inputHash(kind, language, spec.version, input);
     const ctx: AiContext = { kind, language, input };
 
-    // 1. Same input + prompt version + language → reuse (free, no quota).
-    const cached = await this.prisma.aiGeneration.findFirst({
+    // 1. Same input + prompt version + language → reuse (free, no quota), unless the user asked for a new draft.
+    const cached = fresh ? null : await this.prisma.aiGeneration.findFirst({
       where: { inputHash: hash, promptVersion: spec.version, language, kind, status: 'success', provider: { not: 'rules' } },
       orderBy: { createdAt: 'desc' },
     });
