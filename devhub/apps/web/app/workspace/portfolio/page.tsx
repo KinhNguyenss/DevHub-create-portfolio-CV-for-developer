@@ -1,50 +1,112 @@
 "use client";
 
 import Link from "next/link";
-import { normalizeSlug } from "@devhub/shared-types";
-import { TemplatePreview } from "@/components/template-preview";
-import { Card, ComingSoon, PageHeader } from "@/components/workspace/page-header";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { PortfolioSummaryDto } from "@devhub/shared-types";
+import { Button, Notice } from "@/components/portfolio/fields";
+import { PageHeader } from "@/components/workspace/page-header";
+import { errorMessage } from "@/lib/api";
 import { useOnboardingDraft } from "@/lib/onboarding-draft";
+import { portfolioApi, publicUrl, STATUS_LABELS } from "@/lib/portfolio";
 import { findTemplate } from "@/lib/templates";
 
-export default function PortfolioPage() {
+export default function PortfolioListPage() {
+  const router = useRouter();
   const [draft] = useOnboardingDraft();
-  const template = findTemplate(draft.templateId);
-  const slug = normalizeSlug(draft.fullName) || "ten-cua-ban";
+  const [items, setItems] = useState<PortfolioSummaryDto[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    portfolioApi.list().then(setItems, (err: unknown) => setError(errorMessage(err)));
+  }, []);
+
+  async function create() {
+    setBusy(true);
+    setError(null);
+    try {
+      const p = await portfolioApi.create({ title: "Portfolio của tôi", template: findTemplate(draft.templateId).id });
+      router.push(`/workspace/portfolio/${p.id}`);
+    } catch (err) {
+      setError(errorMessage(err));
+      setBusy(false);
+    }
+  }
+
+  async function act(fn: () => Promise<unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      setItems(await portfolioApi.list());
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="w-full max-w-[1240px] mx-auto p-8 space-y-8">
       <PageHeader
         title="Portfolio Web"
-        description="Xem trước trang Portfolio công khai và quản lý đường dẫn chia sẻ."
+        description="Tạo, chỉnh sửa và xuất bản trang Portfolio công khai của bạn."
         actions={
-          <button type="button" disabled className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium opacity-60 cursor-not-allowed">
-            Xuất bản <ComingSoon />
-          </button>
+          <Button variant="primary" onClick={() => void create()} disabled={busy}>
+            + Tạo portfolio
+          </Button>
         }
       />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card title="Đường dẫn công khai" className="lg:col-span-2">
-          <p className="font-mono text-sm text-on-surface bg-surface-container-lowest rounded-lg px-4 py-3 break-all">
-            {`devhub-web-delta.vercel.app/${slug}`}
+      {error && <Notice kind="error" onClose={() => setError(null)}>{error}</Notice>}
+      {!items && !error && <p className="text-sm text-on-surface-variant">Đang tải…</p>}
+      {items?.length === 0 && (
+        <div className="p-10 rounded-xl bg-surface-container-lowest border border-surface-container text-center space-y-4">
+          <p className="text-lg font-semibold">Bạn chưa có portfolio nào</p>
+          <p className="text-sm text-on-surface-variant max-w-md mx-auto">
+            DevHub sẽ điền sẵn họ tên, dự án nổi bật và kỹ năng từ GitHub. Bạn chỉnh lại, nhờ AI viết phần giới thiệu, rồi xuất bản.
           </p>
-          <p className="text-xs text-on-surface-variant">
-            Đường dẫn được tạo từ họ tên của bạn. Bạn sẽ chọn được đường dẫn riêng khi xuất bản.
-          </p>
-        </Card>
-        <Card title="Trạng thái">
-          <p className="text-sm text-on-surface">Bản nháp — chưa ai xem được.</p>
-          <Link href="/workspace/settings" className="text-sm text-primary hover:underline">Cập nhật thông tin →</Link>
-        </Card>
-      </div>
-
-      <Card title={`Mẫu đang dùng: ${template.name}`}>
-        <div className="relative aspect-[16/9] max-w-2xl rounded-xl bg-surface-container-lowest overflow-hidden">
-          <TemplatePreview id={template.id} />
+          <Button variant="primary" onClick={() => void create()} disabled={busy}>
+            {busy ? "Đang tạo…" : "Tạo portfolio đầu tiên"}
+          </Button>
         </div>
-        <Link href="/workspace/templates" className="inline-block text-sm text-primary hover:underline">Đổi mẫu giao diện →</Link>
-      </Card>
+      )}
+      {items && items.length > 0 && (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {items.map((p) => (
+            <li key={p.id} className="p-5 rounded-xl bg-surface-container-low border border-surface-container space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link href={`/workspace/portfolio/${p.id}`} className="text-lg font-semibold hover:text-primary">{p.title}</Link>
+                  <p className="text-xs font-mono text-on-surface-variant truncate">{publicUrl(p.slug)}</p>
+                </div>
+                <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full ${p.status === "published" && p.isPublic ? "bg-green-500/15 text-green-300" : p.status === "hidden" ? "bg-error/15 text-error" : "bg-surface-container-highest text-on-surface-variant"}`}>
+                  {p.status === "published" && !p.isPublic ? "Đã tắt công khai" : STATUS_LABELS[p.status]}
+                </span>
+              </div>
+              <p className="text-xs text-on-surface-variant">
+                Mẫu {findTemplate(p.theme.template).name}
+                {p.publishedAt && ` · Xuất bản ${new Date(p.publishedAt).toLocaleString("vi-VN")}`}
+                {p.hasUnpublishedChanges && " · Có thay đổi chưa xuất bản"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/workspace/portfolio/${p.id}`} className="px-3 py-1.5 rounded-lg text-sm font-medium bg-primary text-on-primary">Chỉnh sửa</Link>
+                {p.publishedAt && p.isPublic && (
+                  <a href={`/${p.slug}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg text-sm text-primary hover:underline">Xem trang ↗</a>
+                )}
+                <Button onClick={() => void act(() => portfolioApi.duplicate(p.id))} disabled={busy}>Nhân bản</Button>
+                <Button
+                  variant="danger"
+                  disabled={busy}
+                  onClick={() => window.confirm(`Xóa “${p.title}”? Trang công khai (nếu có) sẽ ngừng hoạt động.`) && void act(() => portfolioApi.remove(p.id))}
+                >
+                  Xóa
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

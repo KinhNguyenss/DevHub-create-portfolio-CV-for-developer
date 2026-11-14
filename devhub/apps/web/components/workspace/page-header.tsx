@@ -12,15 +12,6 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-/** Badge for features that arrive in a later stage, so buttons never look broken. */
-export function ComingSoon({ children = "Sắp có" }: { children?: string }) {
-  return (
-    <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant">
-      {children}
-    </span>
-  );
-}
-
 export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`p-6 rounded-xl bg-surface-container-low border border-surface-container shadow-sm space-y-4 ${className}`}>

@@ -16,6 +16,7 @@ export function GithubButton({ label }: { label: string }) {
 
   // A plain link, not next/link: /api/auth/github is an API redirect, not a page.
   return (
+    // eslint-disable-next-line @next/next/no-html-link-for-pages -- full navigation to the API redirect
     <a href="/api/auth/github" className={`${className} hover:bg-surface-container-high`}>
       {content}
     </a>

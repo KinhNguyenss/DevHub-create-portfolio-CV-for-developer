@@ -10,6 +10,7 @@ import { HealthController } from './health/health.controller.js';
 import { GithubModule } from './github/github.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { PortfolioModule } from './portfolio/portfolio.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AuthModule,
     GithubModule,
     AiModule,
+    PortfolioModule,
   ],
   controllers: [HealthController],
   providers: [
