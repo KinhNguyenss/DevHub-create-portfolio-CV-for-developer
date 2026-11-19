@@ -9,7 +9,7 @@ type Props<T extends SectionType> = { portfolioId: string; value: SectionContent
 
 // ---------- generic list of items ----------
 
-function ItemList<I>({
+export function ItemList<I>({
   items,
   onChange,
   empty,
@@ -92,7 +92,7 @@ function SummaryDraft({ text, onApply, onDiscard }: { text: string; onApply: (ed
   );
 }
 
-function SkillsEditor({ value, onChange }: Props<"skills">) {
+export function SkillsEditor({ value, onChange }: Props<"skills">) {
   return (
     <div className="space-y-4">
       <TagsInput label="Kỹ năng" value={value.items} onChange={(items) => onChange({ items })} max={L.maxSkills} placeholder="VD: TypeScript" />
@@ -129,7 +129,7 @@ function matchProject(p: Project, repo: string): boolean {
   return p.name.toLowerCase() === r || p.repoUrl.toLowerCase().replace(/\/+$/, "").endsWith(`/${r}`);
 }
 
-function ProjectsEditor({ portfolioId, value, onChange }: Props<"projects">) {
+export function ProjectsEditor({ portfolioId, value, onChange }: Props<"projects">) {
   const applyDescriptions = (drafts: Array<{ repo: string; description: string }>) => {
     onChange({
       items: value.items.map((p) => {
@@ -202,7 +202,7 @@ function ProjectsEditor({ portfolioId, value, onChange }: Props<"projects">) {
 }
 
 type Experience = SectionContent<"experience">["items"][number];
-function ExperienceEditor({ value, onChange }: Props<"experience">) {
+export function ExperienceEditor({ value, onChange }: Props<"experience">) {
   return (
     <ItemList<Experience>
       items={value.items}
@@ -226,7 +226,7 @@ function ExperienceEditor({ value, onChange }: Props<"experience">) {
 }
 
 type Education = SectionContent<"education">["items"][number];
-function EducationEditor({ value, onChange }: Props<"education">) {
+export function EducationEditor({ value, onChange }: Props<"education">) {
   return (
     <ItemList<Education>
       items={value.items}
@@ -247,7 +247,7 @@ function EducationEditor({ value, onChange }: Props<"education">) {
 }
 
 type Certificate = SectionContent<"certificates">["items"][number];
-function CertificatesEditor({ value, onChange }: Props<"certificates">) {
+export function CertificatesEditor({ value, onChange }: Props<"certificates">) {
   return (
     <ItemList<Certificate>
       items={value.items}
