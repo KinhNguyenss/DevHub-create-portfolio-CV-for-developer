@@ -233,3 +233,41 @@ html, body {
 /* ─── Hide scrollbar (horizontal filter bars) ─── */
 .hide-scrollbar { scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ─── CV print (FR-CV-04) ───
+   The editor mounts a print-only copy of the sheet directly under <body>
+   (.cv-print-root). When printing, everything else is removed from layout, so
+   the PDF has exactly the CV pages and no blank pages from the app shell. */
+.cv-print-root {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body > *:not(.cv-print-root) {
+    display: none !important;
+  }
+  .cv-print-root {
+    display: block !important;
+  }
+  .cv-print-root .cv-sheet {
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: #000 !important;
+  }
+  .cv-sheet h2 {
+    break-after: avoid;
+  }
+  .cv-sheet li {
+    break-inside: avoid;
+  }
+}
