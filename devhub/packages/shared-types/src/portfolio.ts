@@ -60,6 +60,8 @@ export const projectsContentSchema = z.object({
       description: optText(L.description),
       url,
       repoUrl: url,
+      /** Screenshot or cover image (Cloudinary). */
+      image: url,
       tech: list(text(50).min(1), L.maxTech),
       /** Set when the description came from an AI draft the user accepted (US-007). */
       aiAssisted: z.boolean().optional().default(false),

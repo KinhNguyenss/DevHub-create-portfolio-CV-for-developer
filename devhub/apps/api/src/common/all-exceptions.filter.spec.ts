@@ -1,4 +1,4 @@
-import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, NotFoundException, PayloadTooLargeException, ServiceUnavailableException } from '@nestjs/common';
 import { toErrorBody } from './all-exceptions.filter.js';
 
 describe('toErrorBody', () => {
@@ -22,5 +22,14 @@ describe('toErrorBody', () => {
 
   it('hides the message of 5xx HttpExceptions', () => {
     expect(toErrorBody(new HttpException('Gemini said: quota for key AIza...', 502)).message).not.toMatch(/Gemini|AIza/);
+  });
+
+  it('keeps our own Vietnamese 503 message but not English ones', () => {
+    expect(toErrorBody(new ServiceUnavailableException('Tính năng tải ảnh chưa được cấu hình')).message).toBe('Tính năng tải ảnh chưa được cấu hình');
+    expect(toErrorBody(new ServiceUnavailableException('upstream db-host:5432 down')).message).toBe('Đã có lỗi xảy ra, vui lòng thử lại sau');
+  });
+
+  it('answers 413 in Vietnamese', () => {
+    expect(toErrorBody(new PayloadTooLargeException('File too large'))).toMatchObject({ statusCode: 413, message: expect.stringContaining('quá lớn') });
   });
 });
