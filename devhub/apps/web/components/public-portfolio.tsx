@@ -53,7 +53,7 @@ function Section({ type, content, bento }: { type: SectionType; content: Section
       case "projects": {
         const c = content as SectionContent<"projects">;
         return (
-          <ul className="grid gap-4 @2xl:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2">
             {c.items.map((p, i) => (
               <li key={`${p.name}-${i}`} className="p-5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-3">
                 {p.image && (
@@ -166,22 +166,22 @@ export function PublicPortfolioView({ data }: { data: PublicPortfolio }) {
   const font = theme.template === "terminal" ? "font-mono" : "font-sans";
 
   return (
-    <div style={style} className={`@container min-h-screen bg-[var(--bg)] text-[var(--text)] ${font}`}>
-      <main className={`mx-auto px-5 py-14 @2xl:py-20 ${bento ? "max-w-5xl" : "max-w-3xl"} space-y-12`}>
-        <header className="flex flex-col @2xl:flex-row @2xl:items-center gap-6">
+    <div style={style} className={`min-h-screen bg-[var(--bg)] text-[var(--text)] ${font}`}>
+      <main className={`mx-auto px-5 py-14 sm:py-20 ${bento ? "max-w-5xl" : "max-w-3xl"} space-y-12`}>
+        <header className="flex flex-col sm:flex-row sm:items-center gap-6">
           {about?.avatarUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- any https avatar host; CSP limits where it may load from
             <img src={about.avatarUrl} alt="" width={96} height={96} className="w-24 h-24 rounded-full border-2 border-[var(--accent)] object-cover" />
           )}
           <div className="space-y-2">
             {theme.template === "terminal" && <p className="text-[var(--accent)] text-sm">$ whoami</p>}
-            <h1 className="text-3xl @2xl:text-5xl font-bold tracking-tight">{about?.fullName || data.title}</h1>
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">{about?.fullName || data.title}</h1>
             {about?.headline && <p className="text-lg text-[var(--muted)]">{about.headline}</p>}
             {about?.location && <p className="text-sm text-[var(--muted)]">{about.location}</p>}
           </div>
         </header>
 
-        <div className={bento ? "grid gap-5 @3xl:grid-cols-2 [&>section:has(ul.grid)]:@3xl:col-span-2" : "space-y-12"}>
+        <div className={bento ? "grid gap-5 md:grid-cols-2 [&>section:has(ul.grid)]:md:col-span-2" : "space-y-12"}>
           {rest.map((s) => (
             <Section key={s.type} type={s.type} content={s.content} bento={bento} />
           ))}

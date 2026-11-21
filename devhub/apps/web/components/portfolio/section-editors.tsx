@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PORTFOLIO_LIMITS as L, type SectionContent, type SectionType } from "@devhub/shared-types";
 import { AiPanel, aiOriginal } from "./ai-draft";
 import { Button, TagsInput, TextArea, TextInput } from "./fields";
+import { ImageUpload } from "./image-upload";
 
 type Props<T extends SectionType> = { portfolioId: string; value: SectionContent<T>; onChange: (v: SectionContent<T>) => void };
 
@@ -64,7 +65,7 @@ function AboutEditor({ portfolioId, value, onChange }: Props<"about">) {
         <TextInput label="Họ tên *" value={value.fullName} onChange={(fullName) => set({ fullName })} maxLength={L.name} />
         <TextInput label="Chức danh" value={value.headline} onChange={(headline) => set({ headline })} maxLength={L.headline} placeholder="VD: Backend Developer" />
         <TextInput label="Nơi sống" value={value.location} onChange={(location) => set({ location })} maxLength={L.shortText} />
-        <TextInput label="Ảnh đại diện (URL)" type="url" value={value.avatarUrl} onChange={(avatarUrl) => set({ avatarUrl })} maxLength={L.url} />
+        <ImageUpload label="Ảnh đại diện" kind="avatar" value={value.avatarUrl} onChange={(avatarUrl) => set({ avatarUrl })} />
       </div>
       <TextArea label="Giới thiệu bản thân" value={value.bio} onChange={(bio) => set({ bio })} rows={6} maxLength={L.bio} />
       {original && original !== value.bio && (
@@ -145,7 +146,7 @@ export function ProjectsEditor({ portfolioId, value, onChange }: Props<"projects
       <ItemList<Project>
         items={value.items}
         onChange={(items) => onChange({ items })}
-        empty={{ name: "", description: "", url: "", repoUrl: "", tech: [], aiAssisted: false }}
+        empty={{ name: "", description: "", url: "", repoUrl: "", image: "", tech: [], aiAssisted: false }}
         addLabel="Thêm dự án"
         title={(p) => p.name}
         render={(p, set) => {
@@ -156,6 +157,9 @@ export function ProjectsEditor({ portfolioId, value, onChange }: Props<"projects
               <TagsInput label="Công nghệ" value={p.tech} onChange={(tech) => set({ tech })} max={L.maxTech} />
               <TextInput label="Link chạy thử" type="url" value={p.url} onChange={(url) => set({ url })} maxLength={L.url} />
               <TextInput label="Link mã nguồn" type="url" value={p.repoUrl} onChange={(repoUrl) => set({ repoUrl })} maxLength={L.url} />
+              <div className="sm:col-span-2">
+                <ImageUpload label="Ảnh minh họa" kind="project" value={p.image} onChange={(image) => set({ image })} />
+              </div>
               <div className="sm:col-span-2 space-y-2">
                 <TextArea label={p.aiAssisted ? "Mô tả (có hỗ trợ AI)" : "Mô tả"} value={p.description} onChange={(description) => set({ description })} maxLength={L.description} />
                 {original && original !== p.description && (
@@ -181,7 +185,7 @@ export function ProjectsEditor({ portfolioId, value, onChange }: Props<"projects
                     <Button
                       onClick={() => {
                         aiOriginal.set(portfolioId, `project:${d.repo}`, d.description);
-                        onChange({ items: [...value.items, { name: d.repo, description: d.description, url: "", repoUrl: "", tech: [], aiAssisted: true }].slice(0, L.maxItems) });
+                        onChange({ items: [...value.items, { name: d.repo, description: d.description, url: "", repoUrl: "", image: "", tech: [], aiAssisted: true }].slice(0, L.maxItems) });
                       }}
                     >
                       Thêm thành dự án mới

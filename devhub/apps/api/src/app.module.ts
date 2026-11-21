@@ -12,6 +12,8 @@ import { MailModule } from './mail/mail.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PortfolioModule } from './portfolio/portfolio.module.js';
 import { CvModule } from './cv/cv.module.js';
+import { ShareModule } from './share/share.module.js';
+import { UploadModule } from './upload/upload.module.js';
 
 @Module({
   imports: [
@@ -30,6 +32,8 @@ import { CvModule } from './cv/cv.module.js';
     AiModule,
     PortfolioModule,
     CvModule,
+    ShareModule,
+    UploadModule,
   ],
   controllers: [HealthController],
   providers: [

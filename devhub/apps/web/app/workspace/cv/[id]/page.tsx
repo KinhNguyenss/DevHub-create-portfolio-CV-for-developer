@@ -5,6 +5,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ATS_FIELDS, atsReport, CV_SYNC_PARTS, PORTFOLIO_LIMITS as L, type AtsField, type CvContent, type CvDto, type CvSyncPart, type PortfolioSummaryDto } from "@devhub/shared-types";
 import { CvSheet } from "@/components/cv/cv-sheet";
+import { SharePanel } from "@/components/share-panel";
 import { Button, Notice, TextArea, TextInput } from "@/components/portfolio/fields";
 import { CertificatesEditor, EducationEditor, ExperienceEditor, ItemList, ProjectsEditor, SkillsEditor } from "@/components/portfolio/section-editors";
 import { ApiError, errorMessage } from "@/lib/api";
@@ -149,6 +150,7 @@ function Editor({ initial, onReload }: { initial: CvDto; onReload: () => void })
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
         <div className="space-y-4 min-w-0">
+          <SharePanel target={{ cvId: cv.id }} note="Ai có link sẽ xem được CV này (gồm email và số điện thoại). Thu hồi link bất cứ lúc nào." />
           <SyncPanel cv={cv} beforeSync={flush} onSynced={(next) => (replace(next), setNotice({ kind: "ok", text: "Đã đồng bộ từ portfolio." }))} onError={(text) => setNotice({ kind: "error", text })} />
           <AtsPanel content={c} onAddSkills={(skills) => set({ skills: [...c.skills, ...skills].slice(0, L.maxSkills) })} />
 
