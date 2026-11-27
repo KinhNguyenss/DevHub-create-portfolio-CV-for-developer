@@ -10,6 +10,8 @@ import type {
   SectionType,
   SlugCheck,
   ThemeConfig,
+  ViewStatsDto,
+  ViewStatsRange,
 } from "@devhub/shared-types";
 import { authRequest } from "./session";
 
@@ -37,6 +39,7 @@ export const portfolioApi = {
     authRequest<PortfolioDto>(`/portfolios/${id}`, { method: "PATCH", body }),
   remove: (id: string) => authRequest<void>(`/portfolios/${id}`, { method: "DELETE" }),
   duplicate: (id: string) => authRequest<PortfolioDto>(`/portfolios/${id}/duplicate`, { method: "POST" }),
+  views: (id: string, days: ViewStatsRange) => authRequest<ViewStatsDto>(`/portfolios/${id}/views?days=${days}`),
   saveSection: <T extends SectionType>(id: string, type: T, updatedAt: string, content: SectionContent<T>) =>
     authRequest<PortfolioSectionDto<T>>(`/portfolios/${id}/sections/${type}`, { method: "PUT", body: { updatedAt, content } }),
   reorder: (id: string, order: SectionType[]) => authRequest<PortfolioDto>(`/portfolios/${id}/order`, { method: "PUT", body: { order } }),
