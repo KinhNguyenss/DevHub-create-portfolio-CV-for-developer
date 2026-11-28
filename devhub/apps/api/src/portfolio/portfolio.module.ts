@@ -8,6 +8,6 @@ import { RevalidateService } from './revalidate.service.js';
   imports: [AuthModule],
   controllers: [PortfolioController, PublicPortfolioController],
   providers: [PortfolioService, RevalidateService],
-  exports: [PortfolioService],
+  exports: [PortfolioService, RevalidateService],
 })
 export class PortfolioModule {}
