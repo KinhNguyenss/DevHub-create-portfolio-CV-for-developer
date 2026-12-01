@@ -7,3 +7,4 @@ export * from './portfolio.js';
 export * from './cv.js';
 export * from './share.js';
 export * from './privacy.js';
+export * from './admin.js';

@@ -16,6 +16,8 @@ import { ShareModule } from './share/share.module.js';
 import { UploadModule } from './upload/upload.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { AccountModule } from './account/account.module.js';
+import { NotificationModule } from './notification/notification.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 @Module({
   imports: [
@@ -38,6 +40,8 @@ import { AccountModule } from './account/account.module.js';
     UploadModule,
     AnalyticsModule,
     AccountModule,
+    NotificationModule,
+    AdminModule,
   ],
   controllers: [HealthController],
   providers: [
