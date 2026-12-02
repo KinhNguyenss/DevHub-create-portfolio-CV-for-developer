@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { WORKSPACE_NAV, findNavItem } from "./nav";
+import { useSession } from "@/lib/session";
+import { ADMIN_NAV_ITEM, WORKSPACE_NAV, findNavItem } from "./nav";
 
 export function SidebarNav() {
   const active = findNavItem(usePathname());
+  const { user } = useSession();
+  const items = user?.role === "admin" ? [...WORKSPACE_NAV, ADMIN_NAV_ITEM] : WORKSPACE_NAV;
   return (
     <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-1" aria-label="Workspace">
       <div className="text-xs font-semibold text-outline uppercase tracking-wider mb-3 px-2">Workspace</div>
-      {WORKSPACE_NAV.map((item) => {
+      {items.map((item) => {
         const isActive = item === active;
         return (
           <Link
