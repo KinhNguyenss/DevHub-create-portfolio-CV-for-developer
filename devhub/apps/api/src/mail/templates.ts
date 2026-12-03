@@ -28,3 +28,17 @@ export function resetPasswordMail(to: string, name: string, link: string): MailM
     ...layout(name, 'Có yêu cầu đặt lại mật khẩu cho tài khoản DevHub của bạn.', 'Đặt lại mật khẩu', link, 'Liên kết dùng được một lần trong 1 giờ. Nếu không phải bạn yêu cầu, hãy bỏ qua email này; mật khẩu sẽ không đổi.'),
   };
 }
+
+export function welcomeMail(to: string, name: string, link: string): MailMessage {
+  return {
+    to,
+    subject: 'Chào mừng bạn đến với DevHub',
+    ...layout(
+      name,
+      'Tài khoản DevHub của bạn đã sẵn sàng. Kết nối GitHub, để AI soạn nội dung, rồi xuất bản portfolio và tạo CV chuẩn ATS chỉ trong vài phút.',
+      'Bắt đầu tạo portfolio',
+      link,
+      'Bạn nhận email này vì vừa tạo tài khoản DevHub.',
+    ),
+  };
+}

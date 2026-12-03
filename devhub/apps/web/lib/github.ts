@@ -9,6 +9,7 @@ export const GITHUB_RESULT_MESSAGES: Record<string, string> = {
   github_email: "Tài khoản GitHub cần có email chính đã xác thực.",
   github_taken: "Tài khoản GitHub này đã liên kết với một tài khoản DevHub khác (hoặc tài khoản của bạn đã liên kết GitHub khác).",
   github_deleted: "Tài khoản đã bị xóa.",
+  github_locked: "Tài khoản đã bị quản trị viên khóa. Vui lòng liên hệ hỗ trợ.",
   github_failed: "Không kết nối được GitHub. Vui lòng thử lại sau.",
   link_expired: "Liên kết kết nối GitHub đã hết hạn. Vui lòng thử lại.",
 };

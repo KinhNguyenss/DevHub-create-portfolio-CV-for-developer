@@ -7,7 +7,6 @@ import { Button, Notice, TextInput } from "@/components/portfolio/fields";
 import { SectionEditor } from "@/components/portfolio/section-editors";
 import { SharePanel } from "@/components/share-panel";
 import { ViewStats } from "@/components/portfolio/view-stats";
-import { DraftPreview } from "@/components/portfolio/draft-preview";
 import { ApiError, errorMessage } from "@/lib/api";
 import { portfolioApi, publicUrl, SECTION_LABELS, STATUS_LABELS } from "@/lib/portfolio";
 import { findTemplate } from "@/lib/templates";
@@ -112,7 +111,6 @@ export default function PortfolioEditorPage({ params }: { params: Promise<{ id: 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <DraftPreview portfolioId={p.id} />
           {p.publishedAt && p.isPublic && (
             <a href={`/${p.slug}`} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline px-2">
               Xem trang ↗
