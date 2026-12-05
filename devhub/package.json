@@ -17,7 +17,7 @@
   "devDependencies": {
     "turbo": "^2.5.0",
     "prettier": "^3.4.2",
-    "typescript": "^5.8.3"
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=20.0.0",
@@ -28,5 +28,9 @@
     "@prisma/engines@6.19.3": true,
     "prisma@6.19.3": true,
     "unrs-resolver@1.12.2": true
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "deepmerge-ts": "^8.0.2"
   }
 }
