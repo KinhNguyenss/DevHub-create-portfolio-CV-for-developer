@@ -1,4 +1,4 @@
-// DevHub — Prisma schema (SRS section 6 data dictionary).
+// DevHub — Prisma schema (SRS section 6 data dictionary, Premium removed 2026-12-05).
 // Tables and columns use snake_case; Prisma models use PascalCase/camelCase.
 // Change the schema with: npm run db:migrate -w @devhub/api -- --name <change>
 
@@ -81,12 +81,15 @@ model User {
   createdAt        DateTime     @default(now()) @map("created_at")
   updatedAt        DateTime     @updatedAt @map("updated_at")
 
-  authTokens    AuthToken[]
-  refreshTokens RefreshToken[]
-  githubProfile GithubProfile?
-  portfolios    Portfolio[]
-  cvs           Cv[]
-  aiGenerations AiGeneration[]
+  authTokens     AuthToken[]
+  refreshTokens  RefreshToken[]
+  githubProfile  GithubProfile?
+  portfolios     Portfolio[]
+  cvs            Cv[]
+  aiGenerations  AiGeneration[]
+  shortLinks     ShortLink[]
+  notifications  Notification[]
+  moderationLogs ModerationLog[] @relation("ModerationAdmin")
 
   @@map("users")
 }
@@ -198,24 +201,28 @@ model Template {
 }
 
 model Portfolio {
-  id          String          @id @default(uuid()) @map("portfolio_id") @db.Uuid
-  userId      String          @map("user_id") @db.Uuid
-  templateId  String?         @map("template_id") @db.Uuid
+  id           String          @id @default(uuid()) @map("portfolio_id") @db.Uuid
+  userId       String          @map("user_id") @db.Uuid
+  templateId   String?         @map("template_id") @db.Uuid
   /// I-02: unique case-insensitively. Stored lower-case, enforced by a CHECK constraint.
-  slug        String          @unique @db.VarChar(100)
-  title       String          @db.VarChar(150)
-  themeConfig Json            @default("{}") @map("theme_config")
-  status      PortfolioStatus @default(draft)
-  isPublic    Boolean         @default(false) @map("is_public")
-  viewCount   Int             @default(0) @map("view_count")
-  publishedAt DateTime?       @map("published_at")
-  createdAt   DateTime        @default(now()) @map("created_at")
-  updatedAt   DateTime        @updatedAt @map("updated_at")
+  slug         String          @unique @db.VarChar(100)
+  title        String          @db.VarChar(150)
+  themeConfig  Json            @default("{}") @map("theme_config")
+  status       PortfolioStatus @default(draft)
+  isPublic     Boolean         @default(false) @map("is_public")
+  viewCount    Int             @default(0) @map("view_count")
+  publishedAt  DateTime?       @map("published_at")
+  /// Why an admin hid it; shown to the owner. Cleared when restored.
+  hiddenReason String?         @map("hidden_reason") @db.VarChar(500)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
 
   user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   template  Template?           @relation(fields: [templateId], references: [id], onDelete: SetNull)
   sections  PortfolioSection[]
   snapshots PortfolioSnapshot[]
+  shortLink ShortLink?
+  viewLogs  ViewLog[]
 
   @@index([userId])
   @@map("portfolios")
@@ -260,8 +267,9 @@ model Cv {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template Template? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template  Template?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  shortLink ShortLink?
 
   @@index([userId])
   @@map("cvs")
@@ -291,4 +299,87 @@ model AiGeneration {
   @@index([userId, createdAt])
   @@index([inputHash, promptVersion, language])
   @@map("ai_generations")
+}
+
+/// FR-PUB-04: short link /s/{code} (+ QR) to a portfolio or a CV. One link per target;
+/// deleting the link (or the target) makes the URL 404.
+model ShortLink {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(12)
+  userId      String   @map("user_id") @db.Uuid
+  portfolioId String?  @unique @map("portfolio_id") @db.Uuid
+  cvId        String?  @unique @map("cv_id") @db.Uuid
+  clicks      Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  cv        Cv?        @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("short_links")
+}
+
+/// FR-PUB-05: one row per counted visit. No IP, user agent or viewer id is stored (NFR-05);
+/// source is the referrer's host only. Rows older than VIEW_LOG_RETENTION_DAYS are pruned.
+model ViewLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  portfolioId String   @map("portfolio_id") @db.Uuid
+  source      String   @default("direct") @db.VarChar(100)
+  viewedAt    DateTime @default(now()) @map("viewed_at")
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, viewedAt])
+  @@index([viewedAt])
+  @@map("view_logs")
+}
+
+enum NotificationKind {
+  welcome
+  portfolio_hidden
+  portfolio_restored
+  system
+}
+
+/// In-app notifications (bell in the workspace). Deleted with the user.
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  kind      NotificationKind
+  title     String           @db.VarChar(150)
+  body      String           @db.VarChar(1000)
+  link      String?          @db.VarChar(300)
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+enum ModerationAction {
+  hide_portfolio
+  restore_portfolio
+  lock_user
+  unlock_user
+}
+
+/// Audit trail of admin actions (plan: log moderation with a reason). Target ids are
+/// plain columns so the record outlives the target; the label is a slug, never an email.
+model ModerationLog {
+  id          String           @id @default(uuid()) @db.Uuid
+  adminId     String?          @map("admin_id") @db.Uuid
+  action      ModerationAction
+  targetType  String           @map("target_type") @db.VarChar(20)
+  targetId    String           @map("target_id") @db.Uuid
+  targetLabel String?          @map("target_label") @db.VarChar(150)
+  reason      String?          @db.VarChar(500)
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  admin User? @relation("ModerationAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("moderation_logs")
 }
