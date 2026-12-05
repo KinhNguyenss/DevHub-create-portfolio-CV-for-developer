@@ -1,0 +1,10 @@
+key/
+.env*
+!.env.example
+*.db
+*.db-journal
+node_modules/
+.next/
+dist/
+.turbo/
+coverage/
