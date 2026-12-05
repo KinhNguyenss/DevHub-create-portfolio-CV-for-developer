@@ -25,6 +25,20 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    # Throwaway database for the auth e2e tests (never a Neon branch).
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: devhub
+          POSTGRES_PASSWORD: devhub
+          POSTGRES_DB: devhub_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U devhub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: devhub
@@ -41,17 +55,66 @@ jobs:
           cache: npm
           cache-dependency-path: devhub/package-lock.json
       - run: npm ci
+      # Prisma types are generated, not committed (Render does the same in its build).
+      - run: npm run db:generate -w @devhub/api
       - run: npm audit --audit-level=high --omit=dev
       - run: npx turbo run typecheck
       - run: npx turbo run lint
       - run: npx turbo run test
       - run: npm run test:e2e -w @devhub/api
+        env:
+          TEST_DATABASE_URL: postgresql://devhub:devhub@localhost:5432/devhub_test
       - run: npx turbo run build
       - name: Scan web bundle for leaked keys
         run: node scripts/scan-secrets.mjs --dir apps/web/.next/static
 
+  browser-e2e:
+    runs-on: ubuntu-latest
+    # Main user flow in a real browser (Playwright). Throwaway database, fake secrets, AI in mock mode.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: devhub
+          POSTGRES_PASSWORD: devhub
+          POSTGRES_DB: devhub_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U devhub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: devhub
+    env:
+      AI_PROVIDER: mock
+      TURBO_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_DATABASE_URL: postgresql://devhub:devhub@localhost:5432/devhub_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: devhub/package-lock.json
+      - run: npm ci
+      - run: npm run db:generate -w @devhub/api
+      - run: npx turbo run build --filter=@devhub/api --filter=@devhub/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: devhub/e2e
+      - run: npm run test:browser -w @devhub/e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: devhub/e2e/playwright-report
+          retention-days: 7
+
   deploy-web:
-    needs: [secrets, build]
+    environment: production
+    needs: [secrets, build, browser-e2e]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     defaults:
@@ -62,6 +125,7 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
+      - uses: actions/checkout@v4
       - name: Check Vercel secrets
         id: vercel_ready
         run: |
@@ -71,8 +135,6 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
-        if: steps.vercel_ready.outputs.ready == 'true'
       - uses: actions/setup-node@v4
         if: steps.vercel_ready.outputs.ready == 'true'
         with:

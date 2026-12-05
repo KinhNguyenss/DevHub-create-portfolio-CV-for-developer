@@ -1,0 +1,97 @@
+import { expect, type Page, test } from '@playwright/test';
+import { USER, WEB_URL } from '../env';
+
+// One user walks the whole product, in order: sign in → portfolio with AI (mock)
+// → publish → public page → views → CV → data export → delete account.
+test.describe.configure({ mode: 'serial' });
+
+let page: Page;
+let slug = '';
+
+test.beforeAll(async ({ browser }) => {
+  page = await browser.newPage();
+});
+
+test.afterAll(async () => {
+  await page.close();
+});
+
+async function signIn(password = USER.password) {
+  await page.goto('/login');
+  await page.getByLabel('Địa chỉ Email').fill(USER.email);
+  await page.getByLabel('Mật khẩu').fill(password);
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+}
+
+test('sign in: wrong password is refused, right password opens the workspace', async () => {
+  await signIn('not-the-password');
+  await expect(page.getByText('Email hoặc mật khẩu không đúng')).toBeVisible();
+  await signIn();
+  await expect(page).toHaveURL(/\/workspace/);
+  await expect(page.getByText(USER.name).first()).toBeVisible();
+});
+
+test('portfolio: prefilled from GitHub, AI draft (mock), publish', async () => {
+  await page.goto('/workspace/portfolio');
+  await page.getByRole('button', { name: 'Tạo portfolio đầu tiên' }).click();
+  await expect(page).toHaveURL(/\/workspace\/portfolio\/[0-9a-f-]{36}$/);
+  await expect(page.getByLabel('Họ tên *')).toHaveValue(USER.name);
+  await expect(page.getByLabel('Tên dự án *').first()).toHaveValue(/task-api|shop-web/);
+
+  await page.getByRole('button', { name: 'Gợi ý bằng AI' }).first().click();
+  await page.getByRole('button', { name: 'Dùng bản này' }).click();
+  await expect(page.getByLabel('Giới thiệu bản thân')).not.toHaveValue('');
+  await expect(page.getByText('Đã lưu mọi thay đổi')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await expect(page.getByText(/Đã xuất bản · Công khai/)).toBeVisible();
+  const url = await page.getByText(new RegExp(`^${WEB_URL}/[a-z0-9-]+$`)).first().innerText();
+  slug = url.slice(WEB_URL.length + 1);
+  expect(slug).toMatch(/^[a-z0-9-]+$/);
+});
+
+test('public page: visible to anonymous visitors and counted once', async ({ browser }) => {
+  const visitor = await browser.newContext();
+  const v = await visitor.newPage();
+  const beacon = v.waitForResponse((r) => r.url().endsWith(`/api/public/portfolios/${slug}/views`));
+  await v.goto(`/${slug}`);
+  await expect(v.getByRole('heading', { name: USER.name })).toBeVisible();
+  expect((await beacon).status()).toBe(204);
+  await v.goto('/khong-ton-tai-trang-nay');
+  await expect(v.getByText(/Không tìm thấy|404/).first()).toBeVisible();
+  await visitor.close();
+
+  await page.reload();
+  await page.getByText('Thống kê lượt xem').click();
+  // Exactly one view: the visitor's. The owner's own visits are never counted.
+  await expect(page.getByText('tổng từ trước tới nay').locator('xpath=..')).toHaveText(/^1\s*tổng từ trước tới nay$/);
+});
+
+test('CV: created from the portfolio, with ATS hints', async () => {
+  await page.goto('/workspace/cv');
+  const create = page.getByRole('button', { name: '+ Tạo CV' });
+  await expect(create).toBeEnabled();
+  await create.click();
+  await expect(page).toHaveURL(/\/workspace\/cv\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(/Gợi ý ATS · \d+%/)).toBeVisible();
+  await expect(page.getByText('task-api').first()).toBeVisible();
+});
+
+test('account: export data, then delete the account', async () => {
+  await page.goto('/workspace/settings');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Tải dữ liệu (JSON)' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^devhub-data-\d{4}-\d{2}-\d{2}\.json$/);
+
+  await page.getByRole('button', { name: 'Xóa tài khoản…' }).click();
+  await page.getByLabel('Email xác nhận').fill(USER.email);
+  await page.getByLabel('Mật khẩu').fill(USER.password);
+  await page.getByRole('button', { name: 'Xóa vĩnh viễn tài khoản' }).click();
+  await expect(page).toHaveURL(`${WEB_URL}/`);
+
+  const res = await page.request.get(`/api/public/portfolios/${slug}`);
+  expect(res.status()).toBe(404);
+  await signIn();
+  await expect(page.getByText('Email hoặc mật khẩu không đúng')).toBeVisible();
+});
