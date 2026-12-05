@@ -232,7 +232,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <div className="p-4 rounded-xl bg-surface-container-low">
-                  <span className="font-mono text-xs text-on-surface-variant">// 78% hồ sơ kỹ sư xuất sắc bị loại tại vòng CV tự động do parsing lỗi.</span>
+                  <span className="font-mono text-xs text-on-surface-variant">{"// 78% hồ sơ kỹ sư xuất sắc bị loại tại vòng CV tự động do parsing lỗi."}</span>
                 </div>
               </div>
               {/* After */}
