@@ -4,6 +4,8 @@ Nguồn: SRS mục 8 và các bảng FR ở mục 3, use case ở mục 4. Dùng
 
 Lưu ý: SRS hiện chỉ đặc tả UC-01, UC-02, UC-03, UC-04, UC-07 (không có UC-05, UC-06). Các module khác chưa có use case chi tiết, story của chúng dựa trực tiếp vào bảng FR.
 
+**Đã loại bỏ (05/12/2026, bỏ gói Premium):** UC-07, FR-TPL-03, FR-PUB-02, FR-BIL-01..03. Các dòng này được gạch trong bảng dưới để giữ truy vết với SRS gốc, không cần story.
+
 ## FR -> BR -> UC
 
 | FR | BR (BRD) | UC liên quan |
@@ -31,9 +33,9 @@ Lưu ý: SRS hiện chỉ đặc tả UC-01, UC-02, UC-03, UC-04, UC-07 (không 
 | FR-CV-06 | BR-CV-06 | - |
 | FR-TPL-01 | BR-TPL-01 | UC-02 |
 | FR-TPL-02 | BR-TPL-02 | - |
-| FR-TPL-03 | BR-TPL-03 | UC-02 (luồng 2a), UC-07 |
+| ~~FR-TPL-03~~ | ~~BR-TPL-03~~ | Loại bỏ |
 | FR-PUB-01 | BR-PUB-01 | UC-03 |
-| FR-PUB-02 | BR-PUB-02 | - |
+| ~~FR-PUB-02~~ | ~~BR-PUB-02~~ | Loại bỏ |
 | FR-PUB-03 | BR-PUB-03 | - |
 | FR-PUB-04 | BR-PUB-04 | UC-03 |
 | FR-PUB-05 | BR-PUB-05 | - |
@@ -43,9 +45,9 @@ Lưu ý: SRS hiện chỉ đặc tả UC-01, UC-02, UC-03, UC-04, UC-07 (không 
 | FR-ADM-01 | BR-ADM-01 | - |
 | FR-ADM-02 | BR-ADM-02 | - |
 | FR-ADM-03 | BR-ADM-03 | - |
-| FR-BIL-01 | BR-BIL-01 | UC-07 |
-| FR-BIL-02 | BR-BIL-02 | UC-07 |
-| FR-BIL-03 | BR-BIL-03 | UC-07 |
+| ~~FR-BIL-01~~ | ~~BR-BIL-01~~ | Loại bỏ (UC-07) |
+| ~~FR-BIL-02~~ | ~~BR-BIL-02~~ | Loại bỏ (UC-07) |
+| ~~FR-BIL-03~~ | ~~BR-BIL-03~~ | Loại bỏ (UC-07) |
 | FR-NOTI-01 | BR-NOTI-01 | - |
 | FR-NOTI-02 | BR-NOTI-02 | - |
 
@@ -63,7 +65,7 @@ Lưu ý: SRS hiện chỉ đặc tả UC-01, UC-02, UC-03, UC-04, UC-07 (không 
 | NFR-08 | Tiếng Việt/Anh, tách văn bản khỏi code (i18n) | Mọi story giao diện |
 | NFR-09 | WCAG 2.1 AA cơ bản cho trang công khai (*) | PUB-01, trang công khai |
 | NFR-10 | Sao lưu hằng ngày, RPO/RTO <= 24 giờ (*) | Hạ tầng |
-| NFR-11 | Ghi log đăng nhập, thanh toán, xuất bản, xóa tài khoản | AUTH-03, AUTH-07, PUB-01, BIL-02 |
+| NFR-11 | Ghi log đăng nhập, xuất bản, xóa tài khoản, kiểm duyệt, lệnh gọi AI | AUTH-03, AUTH-07, PUB-01, ADM-02, INT-01 |
 
 ## Cách dùng khi kiểm tra độ phủ
 

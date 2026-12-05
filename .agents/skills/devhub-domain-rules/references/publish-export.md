@@ -12,7 +12,7 @@
 | FR-PF-07 | Xem trước | Desktop/mobile, không ảnh hưởng bản đã xuất bản |
 | FR-PF-08 | Nhân bản | Sao chép nội dung, slug mới, trạng thái draft |
 
-UC-02: nếu chọn mẫu Premium khi là Free => chuyển UC-07. Mất mạng khi nhập => lưu tạm ở trình duyệt, đồng bộ lại khi có mạng.
+UC-02: mọi mẫu đều chọn được (luồng 2a về mẫu Premium đã loại bỏ). Mất mạng khi nhập => lưu tạm ở trình duyệt, đồng bộ lại khi có mạng.
 
 ## CV (FR-CV-01..06)
 | Mã | Chức năng | Quy tắc chính |
@@ -26,11 +26,10 @@ UC-02: nếu chọn mẫu Premium khi là Free => chuyển UC-07. Mất mạng k
 
 UC-04 ngoại lệ: lỗi render PDF => báo lỗi và cho thử lại. Kết quả PDF phải đúng nội dung và bố cục theo mẫu.
 
-## Xuất bản & chia sẻ (FR-PUB-01..05)
+## Xuất bản & chia sẻ (FR-PUB-01, 03..05; FR-PUB-02 tên miền riêng đã loại bỏ)
 | Mã | Chức năng | Quy tắc chính |
 |---|---|---|
-| FR-PUB-01 | Xuất bản | Kiểm tra slug duy nhất (không phân biệt hoa/thường); sinh slug mặc định nếu trống; status -> published; **tạo snapshot công khai**; URL `devhub.io/{slug}` hoạt động trong **<= 30 giây** |
-| FR-PUB-02 | Tên miền riêng (Premium) | Xác minh DNS TXT (*), cấu hình trỏ về Portfolio |
+| FR-PUB-01 | Xuất bản | Kiểm tra slug duy nhất (không phân biệt hoa/thường); sinh slug mặc định nếu trống; status -> published; **tạo snapshot công khai**; URL `{domain-của-app}/{slug}` hoạt động trong **<= 30 giây** |
 | FR-PUB-03 | Bật/tắt công khai | `is_public = false` => URL trả 404/403 ngay lập tức |
 | FR-PUB-04 | Link rút gọn + QR | Mã rút gọn duy nhất, sinh ảnh QR; dùng được cho Portfolio hoặc CV |
 | FR-PUB-05 | Thống kê lượt xem | Ghi ViewLog kèm nguồn cơ bản, tổng hợp theo ngày, hiển thị biểu đồ trong dashboard |

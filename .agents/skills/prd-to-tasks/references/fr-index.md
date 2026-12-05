@@ -6,7 +6,7 @@ Gợi ý các phase:
 - **P0** Nền tảng: tài khoản, dữ liệu cơ bản
 - **P1** Lõi sản phẩm: tạo và chỉnh sửa Portfolio/CV
 - **P2** Xuất bản, xuất PDF
-- **P3** Thu phí
+- ~~**P3** Thu phí~~ (đã loại bỏ cùng gói Premium ngày 05/12/2026)
 - **P4** Mở rộng: tích hợp, thống kê, thông báo
 - **P5** Quản trị
 
@@ -26,7 +26,7 @@ Gợi ý các phase:
 |---|---|---|---|
 | FR-TPL-01 | Hiển thị và lọc thư viện mẫu | Entity Template | P1 |
 | FR-TPL-02 | Quản lý mẫu (Admin) | ADM, TPL-01 | P5 (có thể seed dữ liệu ở P1) |
-| FR-TPL-03 | Đánh dấu và khóa mẫu Premium | BIL-02 | P3 |
+| ~~FR-TPL-03~~ | ~~Đánh dấu và khóa mẫu Premium~~ | — | **Loại bỏ** |
 
 ## PF - Portfolio
 | Mã | Tên | Phụ thuộc | Phase |
@@ -54,7 +54,7 @@ Gợi ý các phase:
 | Mã | Tên | Phụ thuộc | Phase |
 |---|---|---|---|
 | FR-PUB-01 | Xuất bản Portfolio (slug, snapshot) | PF-02 | P2 |
-| FR-PUB-02 | Gắn tên miền riêng (Premium) | PUB-01, BIL-02 | P3 |
+| ~~FR-PUB-02~~ | ~~Gắn tên miền riêng (Premium)~~ | — | **Loại bỏ** |
 | FR-PUB-03 | Bật/tắt trạng thái công khai | PUB-01 | P2 |
 | FR-PUB-04 | Link rút gọn / QR code | PUB-01 | P2 |
 | FR-PUB-05 | Thống kê lượt xem | PUB-01 | P4 |
@@ -66,12 +66,8 @@ Gợi ý các phase:
 | FR-INT-02 | Nhập dữ liệu từ LinkedIn/file CV cũ | CV-02, PF-02 | P4 |
 | FR-INT-03 | Nhúng liên kết mạng xã hội nghề nghiệp | PF-02 | P1 (đơn giản) |
 
-## BIL - Gói dịch vụ & thanh toán
-| Mã | Tên | Phụ thuộc | Phase |
-|---|---|---|---|
-| FR-BIL-01 | Bảng so sánh gói Free/Premium | Cấu hình gói | P3 |
-| FR-BIL-02 | Thanh toán nâng cấp Premium (webhook) | BIL-01, cổng thanh toán | P3 |
-| FR-BIL-03 | Gửi hóa đơn/biên nhận | BIL-02, Email | P3 |
+## BIL - Gói dịch vụ & thanh toán — ĐÃ LOẠI BỎ
+DevHub miễn phí hoàn toàn. FR-BIL-01 (bảng giá), FR-BIL-02 (thanh toán), FR-BIL-03 (hóa đơn) không làm. Không tạo story cho các mã này.
 
 ## NOTI - Thông báo
 | Mã | Tên | Phụ thuộc | Phase |
@@ -91,4 +87,4 @@ Gợi ý các phase:
 - Dịch vụ email, object storage, ghi log thao tác quan trọng NFR-11 (P0)
 - i18n tiếng Việt/Anh (NFR-08) và responsive từ 360px (P1)
 
-Tổng: 40 FR (AUTH 7, TPL 3, PF 8, CV 6, PUB 5, INT 3, BIL 3, NOTI 2, ADM 3).
+Tổng SRS: 40 FR. Sau khi bỏ Premium còn **35 FR** (AUTH 7, TPL 2, PF 8, CV 6, PUB 4, INT 3, NOTI 2, ADM 3). Loại bỏ: FR-TPL-03, FR-PUB-02, FR-BIL-01..03.

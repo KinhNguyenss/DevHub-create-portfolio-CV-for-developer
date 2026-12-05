@@ -52,4 +52,4 @@ Thông tin dưới đây lấy từ cấu hình thực tế trong repo (package.
 
 ## Khi SRS và PRD khác nhau
 
-Repo hiện có `devhub/tasks/prd.json` (MVP: đăng nhập GitHub, lấy dữ liệu GitHub, AI sinh nội dung, builder CV/Portfolio, xuất PDF, URL công khai). SRS mô tả phạm vi rộng hơn (email/mật khẩu, Google SSO, thanh toán...). **Phạm vi đang làm là `prd.json`.** Phần SRS chưa nằm trong `prd.json` chỉ là định hướng sau này. Khi có mâu thuẫn, hỏi người dùng thay vì tự chọn.
+Repo hiện có `devhub/tasks/prd.json` (MVP: đăng nhập GitHub, lấy dữ liệu GitHub, AI sinh nội dung, builder CV/Portfolio, xuất PDF, URL công khai). SRS mô tả phạm vi rộng hơn (email/mật khẩu, Google SSO, quản trị...). Gói Premium và thanh toán trong SRS **đã bị loại bỏ**, không làm (xem `devhub-domain-rules`). **Phạm vi đang làm là `prd.json`.** Phần SRS chưa nằm trong `prd.json` chỉ là định hướng sau này. Khi có mâu thuẫn, hỏi người dùng thay vì tự chọn.

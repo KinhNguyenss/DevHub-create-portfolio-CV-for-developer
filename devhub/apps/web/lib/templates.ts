@@ -1,6 +1,6 @@
 // Single source of truth for the portfolio templates shown on the landing page,
 // in onboarding step 4 and in /workspace/templates. Every template is free:
-// every template is selectable directly in onboarding and workspace.
+// the Premium tier was dropped on 2026-12-05 (see implementation_plan_v2 §4).
 
 export const TEMPLATE_CATEGORIES = [
   "Tối giản",
