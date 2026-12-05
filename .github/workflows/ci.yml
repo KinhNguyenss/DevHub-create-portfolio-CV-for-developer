@@ -68,9 +68,53 @@ jobs:
       - name: Scan web bundle for leaked keys
         run: node scripts/scan-secrets.mjs --dir apps/web/.next/static
 
+  browser-e2e:
+    runs-on: ubuntu-latest
+    # Main user flow in a real browser (Playwright). Throwaway database, fake secrets, AI in mock mode.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: devhub
+          POSTGRES_PASSWORD: devhub
+          POSTGRES_DB: devhub_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U devhub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: devhub
+    env:
+      AI_PROVIDER: mock
+      TURBO_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_DATABASE_URL: postgresql://devhub:devhub@localhost:5432/devhub_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: devhub/package-lock.json
+      - run: npm ci
+      - run: npm run db:generate -w @devhub/api
+      - run: npx turbo run build --filter=@devhub/api --filter=@devhub/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: devhub/e2e
+      - run: npm run test:browser -w @devhub/e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: devhub/e2e/playwright-report
+          retention-days: 7
+
   deploy-web:
     environment: production
-    needs: [secrets, build]
+    needs: [secrets, build, browser-e2e]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     defaults:

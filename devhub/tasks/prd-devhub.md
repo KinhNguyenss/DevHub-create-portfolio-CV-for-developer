@@ -280,7 +280,7 @@ DevHub là nền tảng giúp lập trình viên **tự động tạo CV và Por
 - Không có mobile app
 - Không có email notifications / newsletters
 - Không có analytics dashboard
-- Không có payment / billing (freemium chưa triển khai trong MVP)
+- Không có payment / billing / gói Premium: sản phẩm miễn phí hoàn toàn cho mọi người dùng (chốt ngày 05/12/2026)
 - Không có A/B testing
 
 ---
@@ -330,6 +330,6 @@ DevHub là nền tảng giúp lập trình viên **tự động tạo CV và Por
 ## Open Questions
 
 1. **Timeline MVP:** Chưa có deadline cụ thể — cần confirm để biết feature nào cần cắt thêm
-2. **Pricing Free Tier:** Giới hạn cụ thể của free plan là gì? (số lần export PDF? số template?)
+2. ~~**Pricing Free Tier:** Giới hạn cụ thể của free plan là gì?~~ Đã chốt: không có gói trả phí. Chỉ có giới hạn chống lạm dụng chung cho mọi người (số lần gọi AI/ngày), đặt trong cấu hình.
 3. **Puppeteer vs WeasyPrint:** Puppeteer tốn RAM — cân nhắc WeasyPrint nếu Railway free tier không đủ RAM
 4. **GitHub private repos:** Có pull private repo vào portfolio không? Hiện tại assume chỉ public repos (scope: `public_repo`)
