@@ -1,0 +1,59 @@
+# Changelog
+
+Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi giai đoạn là một pull request vào `main`.
+
+## [Chưa phát hành] — gói nộp bài
+
+### Thêm
+- Xem trước bản nháp portfolio trên máy tính và điện thoại (FR-PF-07); trang công khai co giãn theo container nên khung hẹp hiển thị đúng bố cục mobile.
+- Đổi họ tên tài khoản lưu trên server: `PATCH /account/profile` (FR-AUTH-06).
+- Trang Tổng quan dùng dữ liệu thật (GitHub, portfolio, xuất bản, CV); trang Cài đặt hiện trạng thái GitHub thật.
+- Tài liệu: `docs/architecture.md`, `docs/api.md`, `docs/test-report.md` (ma trận truy vết FR → test), `SECURITY.md`, mẫu PR, README cho API.
+- Ngưỡng coverage 90% cho module AI; test cho `AiQuotaService`.
+- Workflow `ai-eval.yml` chạy tay đánh giá AI và red team bằng key riêng.
+
+### Bỏ
+- Nhãn "Sắp có" và dữ liệu cố định trên trang Tổng quan và Cài đặt.
+
+## Giai đoạn 7 — kiểm thử E2E và bàn giao (PR #14)
+- Test trình duyệt Playwright cho luồng chính, AI chạy mock; job `browser-e2e` trong CI.
+- Rà soát bảo mật OWASP Top 10 / OWASP LLM Top 10, Dependabot, CodeQL.
+- README bàn giao.
+
+## Giai đoạn 6c — quản trị và thông báo (PR #13)
+- Trang admin: quản lý người dùng (khóa/mở khóa), ẩn/khôi phục portfolio kèm lý do, thống kê, nhật ký kiểm duyệt.
+- Email chào mừng, thông báo trong ứng dụng.
+- Sửa: đặt lại mật khẩu không còn mở khóa tài khoản bị admin khóa.
+
+## Giai đoạn 6b — thống kê và quyền riêng tư (PR #12)
+- Đếm lượt xem trang công khai theo ngày và nguồn, bỏ bot và chủ sở hữu.
+- Xuất dữ liệu cá nhân, xóa tài khoản (soft delete, xóa hẳn sau thời hạn lưu).
+
+## Giai đoạn 6a — ảnh, link rút gọn, QR
+- Upload ảnh lên Cloudinary có kiểm tra magic bytes.
+- Link rút gọn và mã QR cho portfolio và CV.
+
+## Giai đoạn 5 — CV
+- CV nhiều phiên bản, đồng bộ từ portfolio, gợi ý ATS, xuất PDF khổ A4.
+
+## Giai đoạn 4e — trình chỉnh sửa portfolio
+- Sửa theo khối, tự lưu, phát hiện xung đột, AI gợi ý nội dung, trang công khai ISR.
+
+## Giai đoạn 4d — API portfolio
+- CRUD, sắp xếp, nhân bản, xuất bản snapshot, bật/tắt công khai.
+
+## Giai đoạn 4c — module AI
+- Gemini kèm fallback Groq, cache, quota, chống prompt injection, kiểm tra bịa đặt; bộ eval và red team.
+
+## Giai đoạn 4b — đồng bộ GitHub
+- Kết nối GitHub OAuth, đồng bộ repo và README, token mã hóa AES-256-GCM.
+
+## Giai đoạn 4a — cơ sở dữ liệu và xác thực
+- Schema Prisma, đăng ký, xác thực email, đăng nhập JWT + refresh cookie, khóa sau 5 lần sai, quên mật khẩu.
+
+## Giai đoạn 3 — giao diện
+- Font tiếng Việt, route thật, onboarding tương tác.
+
+## Giai đoạn 1–2 — nền tảng
+- Monorepo Turborepo, kiểm tra biến môi trường, baseline bảo mật, CI, deploy Vercel/Render có duyệt.
+- Bỏ gói Premium và thanh toán: DevHub miễn phí hoàn toàn (05/12/2026).
