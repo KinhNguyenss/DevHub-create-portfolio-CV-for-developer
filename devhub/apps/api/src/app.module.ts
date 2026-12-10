@@ -11,6 +11,7 @@ import { GithubModule } from './github/github.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PortfolioModule } from './portfolio/portfolio.module.js';
+import { CvModule } from './cv/cv.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { PortfolioModule } from './portfolio/portfolio.module.js';
     GithubModule,
     AiModule,
     PortfolioModule,
+    CvModule,
   ],
   controllers: [HealthController],
   providers: [

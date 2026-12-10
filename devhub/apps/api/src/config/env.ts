@@ -25,6 +25,7 @@ export const envSchema = z
     AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().nonnegative().default(10),
     AI_GLOBAL_DAILY_BUDGET: z.coerce.number().int().nonnegative().default(200),
     MAX_PORTFOLIOS_PER_USER: z.coerce.number().int().positive().default(5),
+    MAX_CVS_PER_USER: z.coerce.number().int().positive().default(10),
     GEMINI_API_KEY: optionalNonEmpty,
     GEMINI_MODEL: optionalNonEmpty,
     GROQ_API_KEY: optionalNonEmpty,
