@@ -62,6 +62,7 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
+      - uses: actions/checkout@v4
       - name: Check Vercel secrets
         id: vercel_ready
         run: |
@@ -71,8 +72,6 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
-        if: steps.vercel_ready.outputs.ready == 'true'
       - uses: actions/setup-node@v4
         if: steps.vercel_ready.outputs.ready == 'true'
         with:
