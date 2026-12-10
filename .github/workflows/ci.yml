@@ -55,6 +55,8 @@ jobs:
           cache: npm
           cache-dependency-path: devhub/package-lock.json
       - run: npm ci
+      # Prisma types are generated, not committed (Render does the same in its build).
+      - run: npm run db:generate -w @devhub/api
       - run: npm audit --audit-level=high --omit=dev
       - run: npx turbo run typecheck
       - run: npx turbo run lint
