@@ -27,7 +27,7 @@ export const REFRESH_COOKIE = 'devhub_rt';
 export const OAUTH_STATE_COOKIE = 'devhub_oauth_state';
 export const OAUTH_LINK_COOKIE = 'devhub_oauth_link';
 // Paths as the browser sees them: the web app proxies /api/* to this API.
-const REFRESH_COOKIE_PATH = '/api/auth';
+export const REFRESH_COOKIE_PATH = '/api/auth';
 const OAUTH_COOKIE_PATH = '/api/auth/github';
 
 // Brute-force-sensitive routes. Note: behind the Vercel proxy many users can

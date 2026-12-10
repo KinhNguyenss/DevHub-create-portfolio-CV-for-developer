@@ -14,6 +14,8 @@ import { PortfolioModule } from './portfolio/portfolio.module.js';
 import { CvModule } from './cv/cv.module.js';
 import { ShareModule } from './share/share.module.js';
 import { UploadModule } from './upload/upload.module.js';
+import { AnalyticsModule } from './analytics/analytics.module.js';
+import { AccountModule } from './account/account.module.js';
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { UploadModule } from './upload/upload.module.js';
     CvModule,
     ShareModule,
     UploadModule,
+    AnalyticsModule,
+    AccountModule,
   ],
   controllers: [HealthController],
   providers: [

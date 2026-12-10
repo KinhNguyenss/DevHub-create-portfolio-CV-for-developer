@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { PublicPortfolio, SectionContent } from "@devhub/shared-types";
 import { PublicPortfolioView } from "@/components/public-portfolio";
+import { ViewBeacon } from "@/components/view-beacon";
 
 // ISR: pages are cached and rebuilt at most every 60 s; the API also calls
 // /api/revalidate on publish so changes show up at once (FR-PUB-01).
@@ -36,5 +37,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PublicPortfolioPage({ params }: { params: Promise<{ slug: string }> }) {
   const data = await load((await params).slug);
   if (!data) notFound();
-  return <PublicPortfolioView data={data} />;
+  return (
+    <>
+      <PublicPortfolioView data={data} />
+      <ViewBeacon slug={data.slug} />
+    </>
+  );
 }

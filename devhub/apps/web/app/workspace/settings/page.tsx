@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, ComingSoon, PageHeader } from "@/components/workspace/page-header";
+import { AccountPrivacy } from "@/components/workspace/account-privacy";
 import { useOnboardingDraft, type OnboardingDraft } from "@/lib/onboarding-draft";
 
 const FIELDS: { key: keyof OnboardingDraft; label: string; type: string; placeholder: string }[] = [
@@ -47,14 +48,8 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card title="Tài khoản">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="text-sm font-medium text-on-surface">Xóa tài khoản và toàn bộ dữ liệu</div>
-            <div className="text-xs text-on-surface-variant">Hành động này không thể hoàn tác.</div>
-          </div>
-          <ComingSoon />
-        </div>
+      <Card title="Dữ liệu cá nhân và tài khoản">
+        <AccountPrivacy />
       </Card>
     </div>
   );

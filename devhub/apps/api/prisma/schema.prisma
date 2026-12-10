@@ -218,6 +218,7 @@ model Portfolio {
   sections  PortfolioSection[]
   snapshots PortfolioSnapshot[]
   shortLink ShortLink?
+  viewLogs  ViewLog[]
 
   @@index([userId])
   @@map("portfolios")
@@ -313,4 +314,19 @@ model ShortLink {
 
   @@index([userId])
   @@map("short_links")
+}
+
+/// FR-PUB-05: one row per counted visit. No IP, user agent or viewer id is stored (NFR-05);
+/// source is the referrer's host only. Rows older than VIEW_LOG_RETENTION_DAYS are pruned.
+model ViewLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  portfolioId String   @map("portfolio_id") @db.Uuid
+  source      String   @default("direct") @db.VarChar(100)
+  viewedAt    DateTime @default(now()) @map("viewed_at")
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, viewedAt])
+  @@index([viewedAt])
+  @@map("view_logs")
 }
