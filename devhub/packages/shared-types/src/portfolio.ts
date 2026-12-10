@@ -157,6 +157,8 @@ export interface PortfolioSummaryDto {
   publishedAt: string | null;
   /** True when the draft changed after the last publish. */
   hasUnpublishedChanges: boolean;
+  /** Set when an admin hid the portfolio (FR-ADM). */
+  hiddenReason: string | null;
   updatedAt: string;
 }
 

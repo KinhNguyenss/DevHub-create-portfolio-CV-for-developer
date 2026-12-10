@@ -12,7 +12,7 @@ function section(type: PortfolioSection['type'], contentJson: unknown, orderInde
 function portfolio(over: Partial<Portfolio> = {}, sections: PortfolioSection[] = []): Portfolio & { sections: PortfolioSection[] } {
   return {
     id: 'p1', userId: 'u1', templateId: null, slug: 'an-nguyen', title: 'Portfolio', themeConfig: {}, status: 'draft', isPublic: false,
-    viewCount: 0, publishedAt: null, createdAt: t0, updatedAt: t0, ...over, sections,
+    viewCount: 0, publishedAt: null, hiddenReason: null, createdAt: t0, updatedAt: t0, ...over, sections,
   };
 }
 

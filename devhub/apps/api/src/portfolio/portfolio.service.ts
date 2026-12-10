@@ -70,6 +70,7 @@ export function toSummary(p: WithSections): PortfolioSummaryDto {
     theme: readTheme(p.themeConfig),
     publishedAt: p.publishedAt?.toISOString() ?? null,
     hasUnpublishedChanges: p.publishedAt !== null && lastEdit(p) > p.publishedAt,
+    hiddenReason: p.status === 'hidden' ? p.hiddenReason : null,
     updatedAt: p.updatedAt.toISOString(),
   };
 }

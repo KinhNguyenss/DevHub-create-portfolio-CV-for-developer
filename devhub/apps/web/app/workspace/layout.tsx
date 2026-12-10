@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { Breadcrumb, SidebarNav } from "@/components/workspace/sidebar-nav";
+import { NotificationBell } from "@/components/workspace/notification-bell";
 import { UserBadge } from "@/components/workspace/user-badge";
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
@@ -27,6 +28,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 ml-64 flex flex-col min-h-screen">
         <header className="h-16 bg-surface-container-lowest/80 backdrop-blur sticky top-0 z-30 border-b border-surface-container px-8 flex items-center justify-between">
           <Breadcrumb />
+          <NotificationBell />
         </header>
 
         <main className="flex-1 w-full bg-surface flex flex-col">
