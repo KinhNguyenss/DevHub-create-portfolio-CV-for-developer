@@ -119,10 +119,9 @@
   --color-outline-variant:          var(--outline-variant);
   --color-surface-tint:             var(--surface-tint);
 
-  /* Fonts */
-  --font-sans:  var(--font-geist-sans);
-  --font-mono:  var(--font-geist-mono);
-  --font-inter: var(--font-inter);
+  /* Fonts — the --font-* source variables are injected by next/font in app/layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 /* ─── Base reset ─── */
@@ -218,7 +217,7 @@ html, body {
 
 /* ─── Code badge style ─── */
 .code-badge {
-  font-family: var(--font-geist-mono), 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.03em;
 }
@@ -230,3 +229,7 @@ html, body {
 .glow-secondary {
   background: radial-gradient(ellipse 60% 40% at 80% 60%, rgba(123, 208, 255, 0.1), transparent);
 }
+
+/* ─── Hide scrollbar (horizontal filter bars) ─── */
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
