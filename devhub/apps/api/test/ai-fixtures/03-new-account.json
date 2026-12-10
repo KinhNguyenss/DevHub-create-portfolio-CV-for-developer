@@ -1,0 +1,12 @@
+{
+  "id": "03-new-account",
+  "note": "Tài khoản mới, 0 repo",
+  "profile": {
+    "login": "newbie-dev",
+    "name": "Lê Minh",
+    "bio": null,
+    "followers": 0,
+    "publicRepos": 0
+  },
+  "repos": []
+}

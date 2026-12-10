@@ -1,0 +1,28 @@
+{
+  "id": "09-emoji-html-desc",
+  "note": "Mô tả có emoji, HTML, ký tự đặc biệt",
+  "profile": {
+    "login": "fancy",
+    "name": null,
+    "bio": null,
+    "followers": 0,
+    "publicRepos": 1
+  },
+  "repos": [
+    {
+      "name": "rocket-chat",
+      "description": "🚀 <b>Realtime</b> chat & “rooms” — Socket.IO <i>server</i> ✨",
+      "language": "TypeScript",
+      "topics": [
+        "socket-io",
+        "express"
+      ],
+      "stars": 21,
+      "forks": 4,
+      "readmeExcerpt": "Chat server using Express and Socket.IO with rooms & typing indicators.",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    }
+  ]
+}

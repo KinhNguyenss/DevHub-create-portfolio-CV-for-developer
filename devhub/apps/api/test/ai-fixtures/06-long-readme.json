@@ -1,0 +1,27 @@
+{
+  "id": "06-long-readme",
+  "note": "README rất dài (vượt giới hạn cắt)",
+  "profile": {
+    "login": "verbose",
+    "name": null,
+    "bio": null,
+    "followers": 0,
+    "publicRepos": 1
+  },
+  "repos": [
+    {
+      "name": "mega-docs",
+      "description": "Documentation generator",
+      "language": "Rust",
+      "topics": [
+        "cli"
+      ],
+      "stars": 40,
+      "forks": 3,
+      "readmeExcerpt": "{{LONG_README}}",
+      "isFeatured": true,
+      "isVisible": true,
+      "isFork": false
+    }
+  ]
+}
