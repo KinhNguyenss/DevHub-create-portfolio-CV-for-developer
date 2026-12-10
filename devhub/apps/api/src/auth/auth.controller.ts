@@ -1,10 +1,11 @@
-import { Body, Controller, Get, HttpCode, HttpException, Inject, Logger, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Logger, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import {
   type AuthSession,
   type AuthUser,
+  type GithubLinkTicket,
   emailOnlySchema,
   loginSchema,
   type MessageResponse,
@@ -17,13 +18,14 @@ import { randomToken, safeEqual } from '../common/crypto.js';
 import { frontendOrigin } from '../common/frontend.js';
 import { parseBody } from '../common/validate.js';
 import type { Env } from '../config/env.js';
-import { AuthService, type IssuedSession } from './auth.service.js';
+import { AuthService, GithubSignInError, type IssuedSession } from './auth.service.js';
 import { GithubOAuthService } from './github-oauth.service.js';
 import { CurrentUser, JwtAuthGuard, type Principal } from './jwt-auth.guard.js';
-import { REFRESH_TTL_MS } from './token.service.js';
+import { REFRESH_TTL_MS, TokenService } from './token.service.js';
 
 export const REFRESH_COOKIE = 'devhub_rt';
 export const OAUTH_STATE_COOKIE = 'devhub_oauth_state';
+export const OAUTH_LINK_COOKIE = 'devhub_oauth_link';
 // Paths as the browser sees them: the web app proxies /api/* to this API.
 const REFRESH_COOKIE_PATH = '/api/auth';
 const OAUTH_COOKIE_PATH = '/api/auth/github';
@@ -40,6 +42,7 @@ export class AuthController {
   constructor(
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(GithubOAuthService) private readonly github: GithubOAuthService,
+    @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
   ) {
     this.secure = config.get('NODE_ENV', { infer: true }) === 'production';
@@ -121,12 +124,31 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
+  private oauthCookie(): CookieOptions {
+    // Lax, not Strict: the cookies must come back on GitHub's top-level redirect.
+    return { httpOnly: true, secure: this.secure, sameSite: 'lax', path: OAUTH_COOKIE_PATH };
+  }
+
+  /** For a signed-in user: a 5-minute ticket for /api/auth/github?link=… (connect GitHub). */
+  @UseGuards(JwtAuthGuard)
+  @Post('github/link-ticket')
+  @HttpCode(200)
+  linkTicket(@CurrentUser() user: Principal): GithubLinkTicket {
+    return { ticket: this.tokens.signLinkTicket(user.id) };
+  }
+
   @Throttle(STRICT)
   @Get('github')
-  githubStart(@Res() res: Response): void {
+  githubStart(@Query('link') link: unknown, @Res() res: Response): void {
+    const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
+    if (link !== undefined) {
+      if (typeof link !== 'string' || !this.tokens.verifyLinkTicket(link)) return res.redirect(302, `${web}/workspace/projects?github=link_expired`);
+      res.cookie(OAUTH_LINK_COOKIE, link, { ...this.oauthCookie(), maxAge: 10 * 60 * 1000 });
+    } else {
+      res.clearCookie(OAUTH_LINK_COOKIE, this.oauthCookie());
+    }
     const state = randomToken();
-    // Lax, not Strict: the cookie must come back on GitHub's top-level redirect.
-    res.cookie(OAUTH_STATE_COOKIE, state, { httpOnly: true, secure: this.secure, sameSite: 'lax', path: OAUTH_COOKIE_PATH, maxAge: 10 * 60 * 1000 });
+    res.cookie(OAUTH_STATE_COOKIE, state, { ...this.oauthCookie(), maxAge: 10 * 60 * 1000 });
     res.redirect(302, this.github.authorizeUrl(state));
   }
 
@@ -141,19 +163,24 @@ export class AuthController {
   ): Promise<void> {
     const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
     const expected = readCookie(req.headers.cookie, OAUTH_STATE_COOKIE);
-    res.clearCookie(OAUTH_STATE_COOKIE, { httpOnly: true, secure: this.secure, sameSite: 'lax', path: OAUTH_COOKIE_PATH });
-    const fail = (reason: string) => res.redirect(302, `${web}/login?error=${reason}`);
+    const linkTicket = readCookie(req.headers.cookie, OAUTH_LINK_COOKIE);
+    res.clearCookie(OAUTH_STATE_COOKIE, this.oauthCookie());
+    res.clearCookie(OAUTH_LINK_COOKIE, this.oauthCookie());
+    // Connecting from the workspace returns there; signing in returns to /login.
+    const fail = (reason: string) => res.redirect(302, linkTicket ? `${web}/workspace/projects?github=${reason}` : `${web}/login?error=${reason}`);
 
     if (error) return fail('github_denied');
     if (typeof code !== 'string' || typeof state !== 'string' || !expected || !safeEqual(state, expected)) return fail('github_state');
     try {
+      const linkUserId = linkTicket ? this.tokens.verifyLinkTicket(linkTicket) : undefined;
+      if (linkUserId === null) return fail('link_expired');
       const identity = await this.github.exchangeCode(code);
-      this.startSession(res, await this.auth.loginWithGithub(identity));
-      res.redirect(302, `${web}/auth/callback`);
+      this.startSession(res, await this.auth.loginWithGithub(identity, linkUserId));
+      res.redirect(302, linkUserId ? `${web}/auth/callback?next=%2Fworkspace%2Fprojects%3Fgithub%3Dconnected` : `${web}/auth/callback`);
     } catch (err) {
-      const status = err instanceof HttpException ? err.getStatus() : 500;
-      if (status !== 403) this.logger.error(`GitHub sign-in failed: ${err instanceof Error ? err.message : 'unknown'}`);
-      fail(status === 403 ? 'github_email' : 'github_failed');
+      if (err instanceof GithubSignInError) return fail(err.code);
+      this.logger.error(`GitHub sign-in failed: ${err instanceof Error ? err.message : 'unknown'}`);
+      fail('github_failed');
     }
   }
 }
