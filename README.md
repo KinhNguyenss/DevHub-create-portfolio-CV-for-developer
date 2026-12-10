@@ -115,12 +115,17 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 
 - Báo cáo rà soát theo OWASP Top 10 và OWASP LLM Top 10: [`docs/security-review.md`](docs/security-review.md).
 - Quy trình đổi key khi bị lộ hoặc đến hạn nằm ở mục 6 của báo cáo đó.
-- Phát hiện lỗ hổng: báo riêng cho chủ dự án, không mở issue công khai.
+- Phát hiện lỗ hổng: làm theo [`SECURITY.md`](SECURITY.md), không mở issue công khai.
 
 ## Tài liệu và bằng chứng
 
 | Tài liệu | Nội dung |
 |---|---|
+| `docs/architecture.md` | Kiến trúc hệ thống, sơ đồ module, ER, luồng chính (Mermaid) |
+| `docs/api.md` | Danh sách endpoint REST và quyền truy cập |
+| `docs/test-report.md` | Báo cáo kiểm thử, độ phủ mã, ma trận truy vết FR → test |
+| `CHANGELOG.md` | Lịch sử thay đổi theo từng giai đoạn |
+| `SECURITY.md` | Chính sách báo cáo lỗ hổng |
 | `docs/ai-eval-report.md` | Kết quả đánh giá chất lượng AI theo từng phiên bản prompt |
 | `docs/ai-redteam-report.md` | Kết quả bộ tấn công prompt injection |
 | `docs/security-review.md` | Đối chiếu OWASP, các phát hiện và cách xử lý, quy trình đổi key |
@@ -130,6 +135,7 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 
 ## Giới hạn đã biết
 
+- Ngoài phạm vi bản nộp: đăng nhập Google (FR-AUTH-04, đã có GitHub), quản lý mẫu cho admin (FR-TPL-02), nhập dữ liệu từ LinkedIn/CV cũ (FR-INT-02). Chi tiết ở `docs/test-report.md` mục 5.
 - Gói miễn phí của Render ngủ sau 15 phút không có request, nên lần gọi đầu có thể chậm khoảng 30–60 giây. Dùng UptimeRobot ping `/health` để giữ API thức.
 - Xuất PDF dùng hộp thoại in của trình duyệt (`window.print()`), nên kết quả hiển thị đúng nhất trên Chrome và Edge.
 - Access token còn hiệu lực tối đa 15 phút sau khi tài khoản bị khóa hoặc xóa; refresh token bị thu hồi ngay (xem mục 4 của báo cáo bảo mật).

@@ -91,6 +91,17 @@ describe.skipIf(!dbUrl)('View stats, data export and account deletion (e2e, data
     expect((await http().get(`/portfolios/${p.id}/views`).set(auth).expect(200)).body.total).toBe(3);
   });
 
+  it('updates the account name (FR-AUTH-06)', async () => {
+    const { auth } = await signUp('profile');
+    await http().patch('/account/profile').send({ fullName: 'Tên mới' }).expect(401);
+    const bad = await http().patch('/account/profile').set(auth).send({ fullName: '   ' }).expect(400);
+    expect(bad.body.message).toBe('Vui lòng nhập họ tên');
+    await http().patch('/account/profile').set(auth).send({ fullName: 'x'.repeat(101) }).expect(400);
+    const res = await http().patch('/account/profile').set(auth).send({ fullName: '  Đỗ Minh Anh  ' }).expect(200);
+    expect(res.body).toMatchObject({ fullName: 'Đỗ Minh Anh' });
+    expect((await http().get('/auth/me').set(auth).expect(200)).body.fullName).toBe('Đỗ Minh Anh');
+  });
+
   it('exports personal data without secrets', async () => {
     const { email, auth } = await signUp('export');
     await publishedPortfolio(auth);

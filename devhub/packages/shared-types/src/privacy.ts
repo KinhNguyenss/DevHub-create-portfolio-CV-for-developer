@@ -42,3 +42,9 @@ export interface DeleteAccountResult {
   /** ISO time after which the data is erased for good. */
   purgeAfter: string;
 }
+
+// ── FR-AUTH-06: update profile ──────────────────────────────────────────────
+export const updateProfileSchema = z.object({
+  fullName: z.string().trim().min(1, 'Vui lòng nhập họ tên').max(100, 'Họ tên tối đa 100 ký tự'),
+});
+export type UpdateProfileRequest = z.infer<typeof updateProfileSchema>;
