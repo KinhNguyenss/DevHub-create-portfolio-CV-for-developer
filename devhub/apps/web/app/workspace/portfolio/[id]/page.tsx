@@ -6,6 +6,7 @@ import { normalizeSlug, PORTFOLIO_TEMPLATES, type PortfolioDto, type PortfolioSe
 import { Button, Notice, TextInput } from "@/components/portfolio/fields";
 import { SectionEditor } from "@/components/portfolio/section-editors";
 import { SharePanel } from "@/components/share-panel";
+import { ViewStats } from "@/components/portfolio/view-stats";
 import { ApiError, errorMessage } from "@/lib/api";
 import { portfolioApi, publicUrl, SECTION_LABELS, STATUS_LABELS } from "@/lib/portfolio";
 import { findTemplate } from "@/lib/templates";
@@ -136,6 +137,7 @@ export default function PortfolioEditorPage({ params }: { params: Promise<{ id: 
 
       <Settings portfolio={p} onChange={setPortfolio} onNotice={setNotice} />
       <SharePanel target={{ portfolioId: p.id }} note="Link rút gọn dẫn tới trang công khai, chỉ mở được khi portfolio đang công khai." />
+      {p.publishedAt && <ViewStats portfolioId={p.id} />}
 
       <div className="space-y-4" key={reloadKey}>
         {p.sections.map((s, i) => (
