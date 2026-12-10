@@ -30,6 +30,16 @@ export const MSG = {
   sessionExpired: 'Phiên đăng nhập đã hết hạn',
 } as const;
 
+/** GitHub sign-in refused for a reason the user can act on; code goes in the redirect URL. */
+export class GithubSignInError extends ForbiddenException {
+  constructor(
+    readonly code: 'github_email' | 'github_taken' | 'github_deleted',
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 export interface IssuedSession {
   session: AuthSession;
   refreshToken: string;
@@ -193,11 +203,12 @@ export class AuthService {
   }
 
   /**
-   * Signs in with GitHub. Links by GitHub id first, then by GitHub's verified
-   * primary email (an existing local account gets linked and verified), else
-   * creates a new account.
+   * Signs in with GitHub. With linkUserId (a signed-in user connecting GitHub),
+   * attaches the profile to that account. Otherwise links by GitHub id, then by
+   * GitHub's verified primary email (an existing local account gets linked and
+   * verified), else creates a new account.
    */
-  async loginWithGithub(identity: GithubIdentity): Promise<IssuedSession> {
+  async loginWithGithub(identity: GithubIdentity, linkUserId?: string): Promise<IssuedSession> {
     const key = this.config.get('TOKEN_ENCRYPTION_KEY', { infer: true });
     const profileData = {
       githubId: identity.githubId,
@@ -214,12 +225,22 @@ export class AuthService {
 
     const linked = await this.prisma.githubProfile.findUnique({ where: { githubId: identity.githubId }, select: { userId: true } });
     let userId = linked?.userId;
-    if (userId) {
+    if (linkUserId) {
+      if (linked && linked.userId !== linkUserId) throw new GithubSignInError('github_taken', 'Tài khoản GitHub này đã liên kết với một tài khoản DevHub khác');
+      const target = await this.prisma.user.findUnique({ where: { id: linkUserId }, include: { githubProfile: { select: { githubId: true } } } });
+      if (!target || target.deletedAt) throw new GithubSignInError('github_deleted', 'Tài khoản đã bị xóa');
+      if (target.githubProfile && target.githubProfile.githubId !== identity.githubId) {
+        throw new GithubSignInError('github_taken', 'Tài khoản DevHub này đã liên kết với một tài khoản GitHub khác');
+      }
+      userId = linkUserId;
+      await this.prisma.githubProfile.upsert({ where: { userId }, create: { ...profileData, userId }, update: profileData });
+      if (!target.avatarUrl && identity.avatarUrl) await this.prisma.user.update({ where: { id: userId }, data: { avatarUrl: identity.avatarUrl } });
+    } else if (userId) {
       await this.prisma.githubProfile.update({ where: { githubId: identity.githubId }, data: profileData });
     } else {
-      if (!identity.verifiedEmail) throw new ForbiddenException('Tài khoản GitHub cần có email chính đã xác thực');
+      if (!identity.verifiedEmail) throw new GithubSignInError('github_email', 'Tài khoản GitHub cần có email chính đã xác thực');
       const byEmail = await this.prisma.user.findUnique({ where: { email: identity.verifiedEmail }, include: { githubProfile: true } });
-      if (byEmail?.githubProfile) throw new ForbiddenException('Email này đã liên kết với một tài khoản GitHub khác');
+      if (byEmail?.githubProfile) throw new GithubSignInError('github_taken', 'Email này đã liên kết với một tài khoản GitHub khác');
       if (byEmail) {
         userId = byEmail.id;
         await this.prisma.$transaction([
@@ -245,7 +266,7 @@ export class AuthService {
     }
 
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { githubProfile: { select: { login: true } } } });
-    if (user.deletedAt) throw new ForbiddenException('Tài khoản đã bị xóa');
+    if (user.deletedAt) throw new GithubSignInError('github_deleted', 'Tài khoản đã bị xóa');
     return this.issueSession(user);
   }
 
