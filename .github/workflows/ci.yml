@@ -51,6 +51,7 @@ jobs:
         run: node scripts/scan-secrets.mjs --dir apps/web/.next/static
 
   deploy-web:
+    environment: production
     needs: [secrets, build]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
