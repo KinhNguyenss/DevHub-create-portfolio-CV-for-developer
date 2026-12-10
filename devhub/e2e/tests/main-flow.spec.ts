@@ -43,6 +43,15 @@ test('portfolio: prefilled from GitHub, AI draft (mock), publish', async () => {
   await expect(page.getByLabel('Giới thiệu bản thân')).not.toHaveValue('');
   await expect(page.getByText('Đã lưu mọi thay đổi')).toBeVisible();
 
+  // FR-PF-07: preview the saved draft on desktop and phone widths.
+  await page.getByRole('button', { name: 'Xem trước' }).click();
+  const preview = page.getByTestId('draft-preview');
+  await expect(preview.getByRole('heading', { name: USER.name })).toBeVisible();
+  await page.getByRole('radio', { name: 'Điện thoại' }).click();
+  await expect.poll(async () => (await preview.boundingBox())?.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press('Escape');
+  await expect(preview).toBeHidden();
+
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText(/Đã xuất bản · Công khai/)).toBeVisible();
   const url = await page.getByText(new RegExp(`^${WEB_URL}/[a-z0-9-]+$`)).first().innerText();
