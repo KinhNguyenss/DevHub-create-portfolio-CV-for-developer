@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`output contract > rules output is stable (snapshot) 1`] = `
+{
+  "projects": {
+    "projects": [
+      {
+        "description": "shop-api là một dự án mã nguồn mở được viết bằng TypeScript trên GitHub. Dự án hiện có 120 lượt gắn sao và 14 lượt fork. Các chủ đề liên quan gồm nestjs, postgresql và docker.",
+        "repo": "shop-api",
+      },
+      {
+        "description": "url-shortener là một dự án mã nguồn mở được viết bằng Go trên GitHub. Dự án hiện có 85 lượt gắn sao và 9 lượt fork. Các chủ đề liên quan gồm golang và redis.",
+        "repo": "url-shortener",
+      },
+      {
+        "description": "portfolio-next là một dự án mã nguồn mở được viết bằng TypeScript trên GitHub. Dự án hiện có 12 lượt gắn sao và 2 lượt fork. Các chủ đề liên quan gồm nextjs và tailwindcss.",
+        "repo": "portfolio-next",
+      },
+    ],
+  },
+  "skills": {
+    "skills": [
+      "TypeScript",
+      "Go",
+      "NestJS",
+      "PostgreSQL",
+      "Docker",
+      "Prisma",
+      "Redis",
+      "Next.js",
+      "Tailwind CSS",
+      "CSS",
+    ],
+  },
+  "summary": {
+    "summary": "Tôi là lập trình viên với 18 dự án công khai trên GitHub. Các ngôn ngữ tôi sử dụng nhiều nhất gồm TypeScript và Go. Một số dự án tiêu biểu của tôi là shop-api, url-shortener và portfolio-next. Tôi luôn học hỏi công nghệ mới và chia sẻ mã nguồn của mình một cách cởi mở.",
+  },
+}
+`;
