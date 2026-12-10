@@ -127,6 +127,11 @@ export default function PortfolioEditorPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
+      {p.status === "hidden" && (
+        <Notice kind="error">
+          Portfolio đang bị quản trị viên ẩn nên không thể công khai.{p.hiddenReason ? ` Lý do: ${p.hiddenReason}` : ""} Hãy sửa nội dung và liên hệ hỗ trợ để được xem xét lại.
+        </Notice>
+      )}
       {notice && <Notice kind={notice.kind} onClose={() => setNotice(null)}>{notice.text}</Notice>}
       {anyConflict && (
         <Notice kind="error">

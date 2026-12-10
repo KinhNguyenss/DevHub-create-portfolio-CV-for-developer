@@ -23,6 +23,8 @@
     "db:migrate": "node --env-file-if-exists=../../.env ../../node_modules/prisma/build/index.js migrate dev",
     "db:deploy": "node --env-file-if-exists=../../.env ../../node_modules/prisma/build/index.js migrate deploy",
     "db:studio": "node --env-file-if-exists=../../.env ../../node_modules/prisma/build/index.js studio",
+    "admin:grant": "node --env-file-if-exists=../../.env scripts/set-role.mjs grant",
+    "admin:revoke": "node --env-file-if-exists=../../.env scripts/set-role.mjs revoke",
     "ai:eval": "vitest run --config ./vitest.config.eval.ts eval.eval",
     "ai:redteam": "vitest run --config ./vitest.config.eval.ts redteam.eval"
   },

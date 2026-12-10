@@ -7,7 +7,8 @@ import { encryptSecret, randomToken, sha256 } from '../common/crypto.js';
 import { frontendOrigin } from '../common/frontend.js';
 import type { Env } from '../config/env.js';
 import { MailService } from '../mail/mail.service.js';
-import { resetPasswordMail, verifyEmailMail } from '../mail/templates.js';
+import { resetPasswordMail, verifyEmailMail, welcomeMail } from '../mail/templates.js';
+import { NotificationService } from '../notification/notification.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { GithubIdentity } from './github-oauth.service.js';
 import { ACCESS_TTL_SECONDS, TokenService } from './token.service.js';
@@ -28,12 +29,13 @@ export const MSG = {
   unverified: 'Vui lòng xác thực email trước khi đăng nhập',
   badLink: 'Liên kết không hợp lệ hoặc đã hết hạn',
   sessionExpired: 'Phiên đăng nhập đã hết hạn',
+  lockedByAdmin: 'Tài khoản đã bị quản trị viên khóa. Vui lòng liên hệ hỗ trợ.',
 } as const;
 
 /** GitHub sign-in refused for a reason the user can act on; code goes in the redirect URL. */
 export class GithubSignInError extends ForbiddenException {
   constructor(
-    readonly code: 'github_email' | 'github_taken' | 'github_deleted',
+    readonly code: 'github_email' | 'github_taken' | 'github_deleted' | 'github_locked',
     message: string,
   ) {
     super(message);
@@ -69,6 +71,7 @@ export class AuthService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(MailService) private readonly mail: MailService,
+    @Inject(NotificationService) private readonly notifications: NotificationService,
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
   ) {
     this.bcryptCost = config.get('NODE_ENV', { infer: true }) === 'test' ? 4 : 12;
@@ -129,7 +132,8 @@ export class AuthService {
 
   async verifyEmail(token: string): Promise<string> {
     const userId = await this.consumeOneTimeToken(token, 'verify_email');
-    await this.prisma.user.updateMany({ where: { id: userId, status: 'unverified' }, data: { status: 'active' } });
+    const { count } = await this.prisma.user.updateMany({ where: { id: userId, status: 'unverified' }, data: { status: 'active' } });
+    if (count === 1) void this.welcome(userId);
     return MSG.verified;
   }
 
@@ -153,6 +157,7 @@ export class AuthService {
     }
     // Checked only after the password matched, so it reveals nothing to a guesser.
     if (user.status === 'unverified') throw new ForbiddenException(MSG.unverified);
+    if (user.status === 'locked') throw new ForbiddenException(MSG.lockedByAdmin);
 
     if (user.failedLoginCount > 0 || user.lockedUntil) {
       await this.prisma.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
@@ -164,7 +169,7 @@ export class AuthService {
     const rotated = await this.tokens.rotateRefresh(refreshToken);
     if (!rotated) throw new UnauthorizedException(MSG.sessionExpired);
     const user = await this.prisma.user.findUnique({ where: { id: rotated.userId }, include: { githubProfile: { select: { login: true } } } });
-    if (!user || user.deletedAt) {
+    if (!user || user.deletedAt || user.status === 'locked') {
       await this.tokens.revokeAllForUser(rotated.userId);
       throw new UnauthorizedException(MSG.sessionExpired);
     }
@@ -187,11 +192,10 @@ export class AuthService {
   async resetPassword(token: string, password: string): Promise<string> {
     const userId = await this.consumeOneTimeToken(token, 'reset_password');
     const passwordHash = await bcrypt.hash(password, this.bcryptCost);
-    await this.prisma.user.update({
-      where: { id: userId },
-      // Following the emailed link also proves the address, so verify it too.
-      data: { passwordHash, failedLoginCount: 0, lockedUntil: null, status: 'active' },
-    });
+    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash, failedLoginCount: 0, lockedUntil: null } });
+    // Following the emailed link also proves the address, so verify it too (an admin lock stays).
+    const { count } = await this.prisma.user.updateMany({ where: { id: userId, status: 'unverified' }, data: { status: 'active' } });
+    if (count === 1) void this.welcome(userId);
     await this.tokens.revokeAllForUser(userId);
     return MSG.resetDone;
   }
@@ -262,12 +266,34 @@ export class AuthService {
           },
         });
         userId = created.id;
+        void this.welcome(userId);
       }
     }
 
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { githubProfile: { select: { login: true } } } });
     if (user.deletedAt) throw new GithubSignInError('github_deleted', 'Tài khoản đã bị xóa');
+    if (user.status === 'locked') throw new GithubSignInError('github_locked', MSG.lockedByAdmin);
     return this.issueSession(user);
+  }
+
+  /** Welcome email (Resend) + in-app notification for a newly activated account. Never throws. */
+  private async welcome(userId: string): Promise<void> {
+    try {
+      const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { email: true, fullName: true } });
+      if (!user) return;
+      const origin = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
+      await Promise.all([
+        this.mail.send(welcomeMail(user.email, user.fullName, `${origin}/workspace/overview`)),
+        this.notifications.notify(userId, {
+          kind: 'welcome',
+          title: 'Chào mừng bạn đến với DevHub 👋',
+          body: 'Bắt đầu bằng cách kết nối GitHub, sau đó tạo portfolio đầu tiên và xuất bản nó.',
+          link: '/workspace/portfolio',
+        }),
+      ]);
+    } catch (err) {
+      this.logger.warn(`welcome failed: ${err instanceof Error ? err.name : 'error'}`);
+    }
   }
 
   private async issueSession(user: UserWithGithub): Promise<IssuedSession> {
