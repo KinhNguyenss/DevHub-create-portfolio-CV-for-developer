@@ -44,12 +44,15 @@ export async function apiRequest<T>(path: string, { method = "GET", body, access
   if (!res.ok) {
     // The API's exception filter always answers { statusCode, error, message }
     // and never leaks internals, so its message is safe to show.
-    const message =
-      res.status === 404
+    const serverMessage =
+      typeof data === "object" && data !== null && "message" in data && typeof data.message === "string" ? data.message : null;
+    // Our own errors carry a Vietnamese message. A bare 404 ("Cannot GET …") means the API is older than the web app.
+    const ours = serverMessage !== null && /[^ -~]/.test(serverMessage);
+    const message = ours
+      ? serverMessage
+      : res.status === 404
         ? "Tính năng này chưa sẵn sàng. Vui lòng quay lại sau."
-        : typeof data === "object" && data !== null && "message" in data && typeof data.message === "string"
-          ? data.message
-          : NETWORK_ERROR;
+        : (serverMessage ?? NETWORK_ERROR);
     throw new ApiError(res.status, message);
   }
   return data as T;

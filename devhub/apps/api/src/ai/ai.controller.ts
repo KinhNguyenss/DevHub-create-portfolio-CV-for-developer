@@ -19,8 +19,8 @@ export class AiController {
   @Post('generate')
   @HttpCode(200)
   generate(@CurrentUser() user: Principal, @Body() body: unknown): Promise<AiDraft> {
-    const { kind, language } = parseBody(generateRequestSchema, body);
-    return this.ai.generate(user.id, kind, language);
+    const { kind, language, fresh } = parseBody(generateRequestSchema, body);
+    return this.ai.generate(user.id, kind, language, fresh);
   }
 
   @Get('quota')
