@@ -1,7 +1,8 @@
 import { BadRequestException, Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import bcrypt from 'bcryptjs';
-import type { DeleteAccountRequest, DeleteAccountResult } from '@devhub/shared-types';
+import type { AuthUser, DeleteAccountRequest, DeleteAccountResult } from '@devhub/shared-types';
+import { toAuthUser } from '../auth/auth.service.js';
 import type { Env } from '../config/env.js';
 import { RevalidateService } from '../portfolio/revalidate.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -144,6 +145,14 @@ export class AccountService implements OnModuleInit, OnModuleDestroy {
       aiGenerations,
       note: 'Lượt xem chỉ lưu dưới dạng số đếm và tên miền nguồn truy cập, không lưu thông tin người xem.',
     };
+  }
+
+  /** FR-AUTH-06: the account name (also the default name on new portfolios and CVs). */
+  async updateProfile(userId: string, fullName: string): Promise<AuthUser> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { deletedAt: true } });
+    if (!user || user.deletedAt) throw new UnauthorizedException(ACCOUNT_MSG.gone);
+    const updated = await this.prisma.user.update({ where: { id: userId }, data: { fullName }, include: { githubProfile: { select: { login: true } } } });
+    return toAuthUser(updated);
   }
 
   async deleteAccount(userId: string, req: DeleteAccountRequest, now = new Date()): Promise<DeleteAccountResult> {
