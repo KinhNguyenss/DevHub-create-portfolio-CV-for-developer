@@ -31,6 +31,8 @@ export type AiOutput<K extends AiKind = AiKind> = z.infer<(typeof AI_OUTPUT_SCHE
 export const generateRequestSchema = z.object({
   kind: z.enum(AI_KINDS, 'Loại nội dung không hợp lệ'),
   language: z.enum(AI_LANGUAGES, 'Ngôn ngữ không hợp lệ').default('vi'),
+  /** "Sinh lại": skip the cache and ask the model again (counts against the quota). */
+  fresh: z.boolean().default(false),
 });
 export type GenerateRequest = z.infer<typeof generateRequestSchema>;
 
