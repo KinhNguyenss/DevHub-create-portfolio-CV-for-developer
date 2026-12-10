@@ -87,6 +87,7 @@ model User {
   portfolios    Portfolio[]
   cvs           Cv[]
   aiGenerations AiGeneration[]
+  shortLinks    ShortLink[]
 
   @@map("users")
 }
@@ -216,6 +217,7 @@ model Portfolio {
   template  Template?           @relation(fields: [templateId], references: [id], onDelete: SetNull)
   sections  PortfolioSection[]
   snapshots PortfolioSnapshot[]
+  shortLink ShortLink?
 
   @@index([userId])
   @@map("portfolios")
@@ -260,8 +262,9 @@ model Cv {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template Template? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template  Template?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  shortLink ShortLink?
 
   @@index([userId])
   @@map("cvs")
@@ -291,4 +294,23 @@ model AiGeneration {
   @@index([userId, createdAt])
   @@index([inputHash, promptVersion, language])
   @@map("ai_generations")
+}
+
+/// FR-PUB-04: short link /s/{code} (+ QR) to a portfolio or a CV. One link per target;
+/// deleting the link (or the target) makes the URL 404.
+model ShortLink {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(12)
+  userId      String   @map("user_id") @db.Uuid
+  portfolioId String?  @unique @map("portfolio_id") @db.Uuid
+  cvId        String?  @unique @map("cv_id") @db.Uuid
+  clicks      Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  cv        Cv?        @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("short_links")
 }

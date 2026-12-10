@@ -56,6 +56,10 @@ function Section({ type, content, bento }: { type: SectionType; content: Section
           <ul className="grid gap-4 sm:grid-cols-2">
             {c.items.map((p, i) => (
               <li key={`${p.name}-${i}`} className="p-5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-3">
+                {p.image && (
+                  // eslint-disable-next-line @next/next/no-img-element -- Cloudinary URL already resized; CSP limits hosts
+                  <img src={p.image} alt={`Ảnh minh họa dự án ${p.name}`} loading="lazy" className="w-full aspect-video object-cover rounded-lg border border-[var(--border)]" />
+                )}
                 <h3 className="font-semibold text-lg">{p.name}</h3>
                 {p.description && <p className="text-sm leading-relaxed text-[var(--muted)] whitespace-pre-line">{p.description}</p>}
                 {p.tech.length > 0 && (
