@@ -14,6 +14,10 @@
         ".next/**",
         "!.next/cache/**",
         "dist/**"
+      ],
+      "env": [
+        "API_INTERNAL_URL",
+        "REVALIDATE_SECRET"
       ]
     },
     "dev": {
