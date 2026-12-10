@@ -37,11 +37,18 @@ describe.skipIf(!dbUrl)('AI drafts (e2e, database, mock provider)', () => {
     configureApp(app);
     await app.init();
     prisma = app.get(PrismaService);
-    await prisma.user.deleteMany({ where: { email: { endsWith: `@${DOMAIN}` } } });
+    await cleanup();
   });
 
+  // AI log rows outlive their user (onDelete: SetNull) and the cache is shared by input hash,
+  // so rows from an earlier run must go too or the first call would be a cache hit.
+  async function cleanup(): Promise<void> {
+    await prisma.aiGeneration.deleteMany({ where: { OR: [{ user: { email: { endsWith: `@${DOMAIN}` } } }, { userId: null }] } });
+    await prisma.user.deleteMany({ where: { email: { endsWith: `@${DOMAIN}` } } });
+  }
+
   afterAll(async () => {
-    await prisma?.user.deleteMany({ where: { email: { endsWith: `@${DOMAIN}` } } });
+    if (prisma) await cleanup();
     await app?.close();
   });
 
