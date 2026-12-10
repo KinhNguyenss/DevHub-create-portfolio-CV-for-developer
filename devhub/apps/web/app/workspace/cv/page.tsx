@@ -15,7 +15,7 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("vi-VN")
 export default function CvListPage() {
   const router = useRouter();
   const [cvs, setCvs] = useState<CvSummaryDto[] | null>(null);
-  const [portfolios, setPortfolios] = useState<PortfolioSummaryDto[]>([]);
+  const [portfolios, setPortfolios] = useState<PortfolioSummaryDto[] | null>(null);
   const [source, setSource] = useState("");
   const [title, setTitle] = useState("CV của tôi");
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export default function CvListPage() {
         setPortfolios(list);
         if (list[0]) setSource(list[0].id);
       },
-      () => undefined,
+      () => setPortfolios([]),
     );
   }, []);
 
@@ -72,17 +72,18 @@ export default function CvListPage() {
           <label className="space-y-1.5 text-xs text-on-surface-variant">
             <span className="block">Lấy dữ liệu từ</span>
             <select value={source} onChange={(e) => setSource(e.target.value)} className="rounded-lg bg-surface-container-lowest border border-surface-container-high px-3 py-2 text-sm text-on-surface w-64">
-              {portfolios.map((p) => (
+              {(portfolios ?? []).map((p) => (
                 <option key={p.id} value={p.id}>Portfolio: {p.title}</option>
               ))}
               <option value="">CV trống</option>
             </select>
           </label>
-          <Button variant="primary" onClick={() => void create()} disabled={busy}>
+          {/* Wait for the portfolio list so the CV is not created empty by accident. */}
+          <Button variant="primary" onClick={() => void create()} disabled={busy || portfolios === null}>
             {busy ? "Đang tạo…" : "+ Tạo CV"}
           </Button>
         </div>
-        {portfolios.length === 0 && (
+        {portfolios?.length === 0 && (
           <p className="text-xs text-on-surface-variant">
             Mẹo: <Link href="/workspace/portfolio" className="text-primary hover:underline">tạo portfolio</Link> trước để CV được điền sẵn dự án và kỹ năng.
           </p>

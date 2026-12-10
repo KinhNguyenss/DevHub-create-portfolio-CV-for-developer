@@ -13,6 +13,7 @@ const GENERIC_MESSAGES: Record<number, string> = {
   403: 'Không có quyền truy cập',
   404: 'Không tìm thấy',
   409: 'Dữ liệu bị xung đột',
+  413: 'Dữ liệu gửi lên quá lớn (ảnh tối đa 5 MB)',
   429: 'Quá nhiều yêu cầu, vui lòng thử lại sau',
   500: 'Đã có lỗi xảy ra, vui lòng thử lại sau',
 };
@@ -25,7 +26,12 @@ export function toErrorBody(exception: unknown): ErrorBody {
     const res = exception.getResponse();
     const raw = typeof res === 'string' ? res : (res as { message?: unknown }).message;
     const message = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.join('; ') : (GENERIC_MESSAGES[statusCode] ?? 'Lỗi');
-    return { statusCode, error: HttpStatus[statusCode] ?? 'ERROR', message: statusCode >= 500 ? GENERIC_MESSAGES[500] : message };
+    // 413 comes from body parsers and multer with English text; always answer in Vietnamese.
+    // 5xx text is hidden, except a 503 we raised ourselves with a Vietnamese message
+    // ("GitHub/Cloudinary is unavailable"): useful to the user and free of internals.
+    const ownUnavailable = statusCode === 503 && /[^ -~]/.test(message);
+    const safe = statusCode >= 500 && !ownUnavailable ? GENERIC_MESSAGES[500] : statusCode === 413 ? GENERIC_MESSAGES[413] : message;
+    return { statusCode, error: HttpStatus[statusCode] ?? 'ERROR', message: safe };
   }
   return { statusCode: 500, error: 'INTERNAL_SERVER_ERROR', message: GENERIC_MESSAGES[500] };
 }

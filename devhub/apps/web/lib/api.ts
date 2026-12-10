@@ -23,7 +23,9 @@ export interface ApiOptions {
 
 export async function apiRequest<T>(path: string, { method = "GET", body, accessToken }: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  // FormData sets its own multipart Content-Type (with the boundary).
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   let res: Response;
@@ -33,7 +35,7 @@ export async function apiRequest<T>(path: string, { method = "GET", body, access
       credentials: "same-origin",
       cache: "no-store",
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, NETWORK_ERROR);

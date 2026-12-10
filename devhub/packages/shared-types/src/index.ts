@@ -5,3 +5,4 @@ export * from './github.js';
 export * from './ai.js';
 export * from './portfolio.js';
 export * from './cv.js';
+export * from './share.js';

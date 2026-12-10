@@ -5,7 +5,7 @@ const portfolio = {
   about: { ...emptySectionContent('about'), fullName: 'An', headline: 'Backend Dev', bio: 'Tôi viết API.' },
   contact: { ...emptySectionContent('contact'), email: 'an@example.com', github: 'https://github.com/an' },
   skills: { items: ['Node.js', 'PostgreSQL'] },
-  projects: { items: [{ name: 'shop', description: 'REST API', url: '', repoUrl: '', tech: ['NestJS'], aiAssisted: false }] },
+  projects: { items: [{ name: 'shop', description: 'REST API', url: '', repoUrl: '', image: '', tech: ['NestJS'], aiAssisted: false }] },
   experience: { items: [] },
 };
 
@@ -57,7 +57,7 @@ describe('atsReport (FR-CV-05)', () => {
     const r = atsReport(emptyCvContent(), 'frontend');
     expect(r.score).toBe(0);
     expect(r.warnings).toEqual(expect.arrayContaining(['Thiếu họ tên', 'Cần ít nhất một kinh nghiệm hoặc dự án']));
-    const full = { ...emptyCvContent(), objective: 'x', skills: ['a', 'b', 'c', 'd', 'e'], projects: [{ name: 'p', description: '', url: '', repoUrl: '', tech: [], aiAssisted: false }] };
+    const full = { ...emptyCvContent(), objective: 'x', skills: ['a', 'b', 'c', 'd', 'e'], projects: [{ name: 'p', description: '', url: '', repoUrl: '', image: '', tech: [], aiAssisted: false }] };
     full.personal = { ...full.personal, fullName: 'An', email: 'an@example.com' };
     expect(atsReport(full, 'frontend').warnings).toEqual([]);
   });
