@@ -30,6 +30,7 @@ export const envSchema = z
     GROQ_MODEL: optionalNonEmpty,
 
     RESEND_API_KEY: optionalNonEmpty,
+    EMAIL_FROM: optionalNonEmpty,
     CLOUDINARY_URL: z.string().startsWith('cloudinary://').optional(),
   })
   .superRefine((env, ctx) => {
