@@ -678,7 +678,16 @@
           if (val) {
             const newChip = document.createElement('span');
             newChip.className = 'skill-chip inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-label-code text-label-code';
-            newChip.innerHTML = `${val} <button type="button" class="remove-skill hover:text-error transition-colors"><span class="material-symbols-outlined text-[14px]">close</span></button>`;
+            // Build with DOM APIs: the skill name is user input and must never be parsed as HTML.
+            newChip.append(document.createTextNode(`${val} `));
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-skill hover:text-error transition-colors';
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined text-[14px]';
+            icon.textContent = 'close';
+            removeBtn.append(icon);
+            newChip.append(removeBtn);
             skillsList.appendChild(newChip);
             newSkillInput.value = '';
             syncSkillsToPreview();

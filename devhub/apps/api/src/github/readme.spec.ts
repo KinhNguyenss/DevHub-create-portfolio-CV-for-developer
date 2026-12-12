@@ -62,4 +62,12 @@ describe('sanitizeReadme', () => {
     expect(out.length).toBeLessThanOrEqual(101);
     expect(out.endsWith('word…')).toBe(true);
   });
+
+  it('leaves no comment or tag behind when removal would rebuild one (CodeQL js/incomplete-multi-character-sanitization)', () => {
+    const out = sanitizeReadme('a <!<!--- x -->-- b <scr<script>ipt>alert(1)</script> c <img src=x onerror=1');
+    expect(out).not.toMatch(/[<>]/);
+    expect(out).not.toContain('<!--');
+    expect(out).toContain('a');
+    expect(out).toContain('c');
+  });
 });
