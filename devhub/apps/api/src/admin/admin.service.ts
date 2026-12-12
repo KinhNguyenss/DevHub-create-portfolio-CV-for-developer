@@ -144,7 +144,7 @@ export class AdminService {
         id: r.id,
         action: r.action,
         admin: r.admin?.fullName ?? null,
-        targetType: r.targetType === 'user' ? 'user' : 'portfolio',
+        targetType: r.targetType === 'user' || r.targetType === 'template' ? r.targetType : 'portfolio',
         targetId: r.targetId,
         targetLabel: r.targetLabel,
         reason: r.reason,

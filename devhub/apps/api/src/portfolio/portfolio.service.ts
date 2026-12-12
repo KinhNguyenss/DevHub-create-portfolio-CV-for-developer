@@ -27,6 +27,7 @@ import {
 import type { z } from 'zod';
 import type { Env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { TemplateService } from '../template/template.service.js';
 import { RevalidateService } from './revalidate.service.js';
 
 export const MSG = {
@@ -126,6 +127,7 @@ export class PortfolioService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
     @Inject(RevalidateService) private readonly revalidator: RevalidateService,
+    @Inject(TemplateService) private readonly templates: TemplateService,
   ) {}
 
   // ---------- slugs ----------
@@ -209,6 +211,7 @@ export class PortfolioService {
 
   async create(userId: string, req: ParsedCreate): Promise<PortfolioDto> {
     await this.assertUnderLimit(userId);
+    await this.templates.assertSelectable(req.template);
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { fullName: true } });
     let slug: string;
     if (req.slug) {
@@ -273,7 +276,12 @@ export class PortfolioService {
 
     const data: Prisma.PortfolioUpdateManyMutationInput = {};
     if (req.title !== undefined) data.title = req.title;
-    if (req.theme) data.themeConfig = themeConfigSchema.parse({ ...readTheme(p.themeConfig), ...req.theme });
+    if (req.theme) {
+      const current = readTheme(p.themeConfig);
+      // A template hidden by an admin stays usable by portfolios that already have it.
+      if (req.theme.template && req.theme.template !== current.template) await this.templates.assertSelectable(req.theme.template);
+      data.themeConfig = themeConfigSchema.parse({ ...current, ...req.theme });
+    }
     let oldSlug: string | null = null;
     if (req.slug !== undefined && req.slug !== p.slug) {
       const check = await this.checkSlug(req.slug, p.id);

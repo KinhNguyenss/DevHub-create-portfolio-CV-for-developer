@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/workspace/page-header";
 import { errorMessage } from "@/lib/api";
 import { useOnboardingDraft } from "@/lib/onboarding-draft";
 import { portfolioApi, publicUrl, STATUS_LABELS } from "@/lib/portfolio";
-import { findTemplate } from "@/lib/templates";
+import { DEFAULT_TEMPLATE_ID, fetchTemplates, findTemplate } from "@/lib/templates";
 
 export default function PortfolioListPage() {
   const router = useRouter();
@@ -26,7 +26,12 @@ export default function PortfolioListPage() {
     setBusy(true);
     setError(null);
     try {
-      const p = await portfolioApi.create({ title: "Portfolio của tôi", template: findTemplate(draft.templateId).id });
+      const templates = await fetchTemplates();
+      const p = await portfolioApi.create({
+        title: "Portfolio của tôi",
+        // A template hidden by an admin after onboarding falls back to the default.
+        template: templates.some((t) => t.id === draft.templateId) ? draft.templateId : DEFAULT_TEMPLATE_ID,
+      });
       router.push(`/workspace/portfolio/${p.id}`);
     } catch (err) {
       setError(errorMessage(err));

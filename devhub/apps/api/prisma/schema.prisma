@@ -192,7 +192,14 @@ model Template {
   style           String       @db.VarChar(50)
   previewImageUrl String?      @map("preview_image_url")
   layoutConfig    Json         @default("{}") @map("layout_config")
+  /// FR-TPL-02: catalogue fields managed by admins.
+  tagline         String       @default("") @db.VarChar(200)
+  categories      String[]     @default([])
+  /// Hidden templates are not offered for new portfolios; existing ones keep rendering.
+  isActive        Boolean      @default(true) @map("is_active")
+  sortOrder       Int          @default(0) @map("sort_order")
   createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @default(now()) @updatedAt @map("updated_at")
 
   portfolios Portfolio[]
   cvs        Cv[]
@@ -364,6 +371,7 @@ enum ModerationAction {
   restore_portfolio
   lock_user
   unlock_user
+  update_template
 }
 
 /// Audit trail of admin actions (plan: log moderation with a reason). Target ids are

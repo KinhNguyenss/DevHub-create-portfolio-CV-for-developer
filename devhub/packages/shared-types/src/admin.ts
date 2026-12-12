@@ -75,13 +75,13 @@ export interface AdminPortfolioRow {
   updatedAt: string;
 }
 
-export type ModerationAction = 'hide_portfolio' | 'restore_portfolio' | 'lock_user' | 'unlock_user';
+export type ModerationAction = 'hide_portfolio' | 'restore_portfolio' | 'lock_user' | 'unlock_user' | 'update_template';
 
 export interface ModerationLogRow {
   id: string;
   action: ModerationAction;
   admin: string | null;
-  targetType: 'user' | 'portfolio';
+  targetType: 'user' | 'portfolio' | 'template';
   targetId: string;
   targetLabel: string | null;
   reason: string | null;

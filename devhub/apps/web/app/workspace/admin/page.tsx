@@ -2,17 +2,19 @@
 
 import { useEffect, useState } from "react";
 import type { AdminPortfolioRow, AdminStats, AdminUserRow, ModerationAction, ModerationLogRow, Page } from "@devhub/shared-types";
+import { TemplateAdmin } from "@/components/admin/template-admin";
 import { Button, Notice } from "@/components/portfolio/fields";
 import { Card, PageHeader } from "@/components/workspace/page-header";
 import { errorMessage } from "@/lib/api";
 import { STATUS_LABELS } from "@/lib/portfolio";
 import { authRequest, useSession } from "@/lib/session";
 
-type Tab = "overview" | "users" | "portfolios" | "log";
+type Tab = "overview" | "users" | "portfolios" | "templates" | "log";
 const TABS: Array<{ key: Tab; label: string }> = [
   { key: "overview", label: "Tổng quan" },
   { key: "users", label: "Người dùng" },
   { key: "portfolios", label: "Portfolio" },
+  { key: "templates", label: "Mẫu giao diện" },
   { key: "log", label: "Nhật ký kiểm duyệt" },
 ];
 
@@ -28,6 +30,7 @@ const ACTION_LABELS: Record<ModerationAction, string> = {
   restore_portfolio: "Bỏ ẩn portfolio",
   lock_user: "Khóa tài khoản",
   unlock_user: "Mở khóa tài khoản",
+  update_template: "Cập nhật mẫu",
 };
 
 const input =
@@ -84,6 +87,7 @@ export default function AdminPage() {
       {tab === "overview" && <Overview />}
       {tab === "users" && <Users selfId={user?.id ?? ""} />}
       {tab === "portfolios" && <Portfolios />}
+      {tab === "templates" && <TemplateAdmin />}
       {tab === "log" && <Log />}
     </div>
   );
@@ -365,10 +369,10 @@ function Log() {
               <div>
                 <span className="font-medium">{ACTION_LABELS[r.action]}</span>{" "}
                 <span className="text-on-surface-variant">
-                  {r.targetType === "portfolio" ? `/${r.targetLabel ?? r.targetId}` : `tài khoản ${r.targetId.slice(0, 8)}…`}
+                  {r.targetType === "portfolio" ? `/${r.targetLabel ?? r.targetId}` : r.targetType === "template" ? `mẫu ${r.targetLabel ?? r.targetId}` : `tài khoản ${r.targetId.slice(0, 8)}…`}
                 </span>
               </div>
-              {r.reason && <div className="text-xs text-on-surface-variant mt-0.5">Lý do: {r.reason}</div>}
+              {r.reason && <div className="text-xs text-on-surface-variant mt-0.5">{r.targetType === "template" ? r.reason : `Lý do: ${r.reason}`}</div>}
               <div className="text-[11px] text-outline mt-0.5">{fmt(r.createdAt)} · bởi {r.admin ?? "(tài khoản đã xóa)"}</div>
             </li>
           ))}
