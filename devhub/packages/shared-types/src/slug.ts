@@ -6,6 +6,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'admin', 'api', 'login', 'logout', 'register', 'auth', 'onboarding', 'workspace',
   'settings', 'health', 'static', '_next', 'favicon.ico', 'robots.txt', 'sitemap.xml',
   'about', 'help', 'privacy', 'terms', 'templates', 'u', 's',
+  // Web routes that would shadow a portfolio at /{slug}.
+  'forgot-password', 'reset-password', 'verify-email',
 ]);
 
 /** Trims leading and trailing "-" in linear time (a `-+$` regex is quadratic on long dash runs). */
