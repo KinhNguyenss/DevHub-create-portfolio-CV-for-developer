@@ -203,4 +203,80 @@ describe.skipIf(!dbUrl)('Auth (e2e, database)', () => {
       }
     });
   });
+
+  describe('Google sign-in (FR-AUTH-04)', () => {
+    const sub = `g${Date.now()}`;
+
+    function mockGoogle(profile: { sub: string; email: string; email_verified: boolean; name?: string }) {
+      const realFetch = globalThis.fetch;
+      return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        if (url === 'https://oauth2.googleapis.com/token') return json({ access_token: 'ya29.e2e', id_token: 'unused' });
+        if (url === 'https://openidconnect.googleapis.com/v1/userinfo') return json({ picture: 'https://lh3.googleusercontent.com/a/e2e', ...profile });
+        return realFetch(input, init);
+      });
+    }
+    const callback = (state: string) => http().get(`/auth/google/callback?code=c&state=${state}`).set('Cookie', `devhub_google_state=${state}`).expect(302);
+
+    it('is advertised and redirects to Google with a state cookie', async () => {
+      expect((await http().get('/auth/providers').expect(200)).body).toEqual({ github: true, google: true });
+      const res = await http().get('/auth/google').expect(302);
+      const location = new URL(res.headers.location!);
+      expect(location.origin + location.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
+      expect(location.searchParams.get('redirect_uri')).toBe('http://localhost:3000/api/auth/google/callback');
+      const cookie = ([] as string[]).concat(res.headers['set-cookie'] ?? []).find((c) => c.startsWith('devhub_google_state='));
+      expect(cookie).toContain(`devhub_google_state=${location.searchParams.get('state')}`);
+      expect(cookie).toMatch(/HttpOnly/);
+      expect(cookie).toMatch(/SameSite=Lax/);
+      expect(cookie).toMatch(/Path=\/api\/auth\/google/);
+    });
+
+    it('rejects a forged state or a denied consent', async () => {
+      expect((await http().get('/auth/google/callback?code=c&state=forged').set('Cookie', 'devhub_google_state=real').expect(302)).headers.location).toBe('http://localhost:3000/login?error=google_state');
+      expect((await http().get('/auth/google/callback?error=access_denied').expect(302)).headers.location).toBe('http://localhost:3000/login?error=google_denied');
+    });
+
+    it('creates an account from a verified Google email and reuses it next time', async () => {
+      const addr = email('google');
+      const spy = mockGoogle({ sub, email: addr, email_verified: true, name: 'Lan Google' });
+      try {
+        const res = await callback('g1');
+        expect(res.headers.location).toBe('http://localhost:3000/auth/callback');
+        const session = await http().post('/auth/refresh').set('Cookie', cookiePair(refreshCookie(res))).expect(200);
+        expect(session.body.user).toMatchObject({ email: addr, fullName: 'Lan Google' });
+        const user = await prisma.user.findUniqueOrThrow({ where: { email: addr } });
+        expect(user).toMatchObject({ authProvider: 'google', googleId: sub, status: 'active', passwordHash: null });
+
+        await callback('g2');
+        expect(await prisma.user.count({ where: { googleId: sub } })).toBe(1);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('refuses an unverified Google email', async () => {
+      const spy = mockGoogle({ sub: `${sub}-u`, email: email('google-unverified'), email_verified: false });
+      try {
+        expect((await callback('g3')).headers.location).toBe('http://localhost:3000/login?error=google_email');
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('links an existing account by email; a password nobody verified stops working', async () => {
+      const addr = email('google-link');
+      // Someone registered this address but never verified it.
+      await http().post('/auth/register').send({ name: 'Người Đăng Ký', email: addr, password: PASSWORD }).expect(201);
+      const spy = mockGoogle({ sub: `${sub}-l`, email: addr, email_verified: true });
+      try {
+        await callback('g4');
+      } finally {
+        spy.mockRestore();
+      }
+      const user = await prisma.user.findUniqueOrThrow({ where: { email: addr } });
+      expect(user).toMatchObject({ googleId: `${sub}-l`, status: 'active', passwordHash: null, fullName: 'Người Đăng Ký' });
+      await http().post('/auth/login').send({ email: addr, password: PASSWORD }).expect(401);
+    });
+  });
 });

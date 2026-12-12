@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { PASSWORD_MIN_LENGTH, type MessageResponse } from "@devhub/shared-types";
 import { AuthHeading, Divider, Field, FormError, GithubButton, Notice, SubmitButton } from "@/components/auth/auth-form-parts";
+import { GoogleButton } from "@/components/auth/google-button";
 import { ResendVerification } from "@/components/auth/resend-verification";
 import { apiPost, errorMessage } from "@/lib/api";
 
@@ -55,6 +56,7 @@ export default function RegisterPage() {
 
       <div className="space-y-6">
         <GithubButton label="Tiếp tục với GitHub" />
+        <GoogleButton label="Tiếp tục với Google" />
         <Divider label="Hoặc đăng ký với email" />
 
         <form className="space-y-5" onSubmit={onSubmit}>

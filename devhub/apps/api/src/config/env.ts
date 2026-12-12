@@ -20,6 +20,9 @@ export const envSchema = z
 
     GITHUB_CLIENT_ID: z.string().min(1),
     GITHUB_CLIENT_SECRET: z.string().min(1),
+    // FR-AUTH-04: Google sign-in is offered only when both are set.
+    GOOGLE_CLIENT_ID: optionalNonEmpty,
+    GOOGLE_CLIENT_SECRET: optionalNonEmpty,
 
     AI_PROVIDER: z.enum(['auto', 'mock', 'rules']).default('auto'),
     AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().nonnegative().default(10),
@@ -44,6 +47,9 @@ export const envSchema = z
     ] as const) {
       if (env[key] && !env[model]) ctx.addIssue({ code: 'custom', path: [model], message: `required when ${key} is set` });
     }
+    if (!env.GOOGLE_CLIENT_ID !== !env.GOOGLE_CLIENT_SECRET) {
+      ctx.addIssue({ code: 'custom', path: [env.GOOGLE_CLIENT_ID ? 'GOOGLE_CLIENT_SECRET' : 'GOOGLE_CLIENT_ID'], message: 'set both or neither' });
+    }
   });
 
 export type Env = z.infer<typeof envSchema>;
@@ -65,6 +71,7 @@ export const SENSITIVE_ENV_KEYS = [
   'TOKEN_ENCRYPTION_KEY',
   'REVALIDATE_SECRET',
   'GITHUB_CLIENT_SECRET',
+  'GOOGLE_CLIENT_SECRET',
   'GEMINI_API_KEY',
   'GROQ_API_KEY',
   'RESEND_API_KEY',

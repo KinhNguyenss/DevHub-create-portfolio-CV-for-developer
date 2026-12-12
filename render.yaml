@@ -5,6 +5,8 @@ services:
     plan: free
     region: singapore
     rootDir: devhub
+    # Deploys only via the CI deploy hook, after approval in the production environment.
+    autoDeployTrigger: "off"
     buildCommand: >-
       npm ci --include=dev &&
       npm run build -w @devhub/shared-types &&
@@ -33,6 +35,10 @@ services:
       - key: GITHUB_CLIENT_ID
         sync: false
       - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID # optional: Google sign-in shows only when both are set
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GEMINI_API_KEY
         sync: false

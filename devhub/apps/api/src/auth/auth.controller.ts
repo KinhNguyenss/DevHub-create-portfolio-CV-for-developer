@@ -4,6 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import {
   type AuthSession,
+  type AuthProviders,
   type AuthUser,
   type GithubLinkTicket,
   emailOnlySchema,
@@ -18,17 +19,20 @@ import { randomToken, safeEqual } from '../common/crypto.js';
 import { frontendOrigin } from '../common/frontend.js';
 import { parseBody } from '../common/validate.js';
 import type { Env } from '../config/env.js';
-import { AuthService, GithubSignInError, type IssuedSession } from './auth.service.js';
+import { AuthService, GithubSignInError, GoogleSignInError, type IssuedSession } from './auth.service.js';
 import { GithubOAuthService } from './github-oauth.service.js';
+import { GoogleOAuthService } from './google-oauth.service.js';
 import { CurrentUser, JwtAuthGuard, type Principal } from './jwt-auth.guard.js';
 import { REFRESH_TTL_MS, TokenService } from './token.service.js';
 
 export const REFRESH_COOKIE = 'devhub_rt';
 export const OAUTH_STATE_COOKIE = 'devhub_oauth_state';
 export const OAUTH_LINK_COOKIE = 'devhub_oauth_link';
+export const GOOGLE_STATE_COOKIE = 'devhub_google_state';
 // Paths as the browser sees them: the web app proxies /api/* to this API.
 export const REFRESH_COOKIE_PATH = '/api/auth';
 const OAUTH_COOKIE_PATH = '/api/auth/github';
+const GOOGLE_COOKIE_PATH = '/api/auth/google';
 const OAUTH_COOKIE_TTL_MS = 10 * 60 * 1000;
 
 // Brute-force-sensitive routes. Note: behind the Vercel proxy many users can
@@ -43,6 +47,7 @@ export class AuthController {
   constructor(
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(GithubOAuthService) private readonly github: GithubOAuthService,
+    @Inject(GoogleOAuthService) private readonly google: GoogleOAuthService,
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
   ) {
@@ -187,6 +192,53 @@ export class AuthController {
       if (err instanceof GithubSignInError) return fail(err.code);
       this.logger.error(`GitHub sign-in failed: ${err instanceof Error ? err.message : 'unknown'}`);
       fail('github_failed');
+    }
+  }
+
+  /** Which sign-in methods the login page should offer. */
+  @Get('providers')
+  providers(): AuthProviders {
+    return { github: true, google: this.google.enabled };
+  }
+
+  // ---------- Google (FR-AUTH-04) ----------
+
+  @Throttle(STRICT)
+  @Get('google')
+  googleStart(@Res() res: Response): void {
+    const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
+    if (!this.google.enabled) return res.redirect(302, `${web}/login?error=google_disabled`);
+    const state = randomToken();
+    // Same cookie rules as GitHub: HttpOnly, Secure, Lax (must survive Google's top-level redirect), 10 minutes.
+    res.cookie(GOOGLE_STATE_COOKIE, state, { httpOnly: true, secure: true, sameSite: 'lax', path: GOOGLE_COOKIE_PATH, maxAge: OAUTH_COOKIE_TTL_MS });
+    res.redirect(302, this.google.authorizeUrl(state));
+  }
+
+  @Throttle(STRICT)
+  @Get('google/callback')
+  async googleCallback(
+    @Query('code') code: unknown,
+    @Query('state') state: unknown,
+    @Query('error') error: unknown,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
+    const expected = readCookie(req.headers.cookie, GOOGLE_STATE_COOKIE);
+    res.clearCookie(GOOGLE_STATE_COOKIE, { httpOnly: true, secure: true, sameSite: 'lax', path: GOOGLE_COOKIE_PATH });
+    const fail = (reason: string) => res.redirect(302, `${web}/login?error=${reason}`);
+
+    if (!this.google.enabled) return fail('google_disabled');
+    if (error) return fail('google_denied');
+    if (typeof code !== 'string' || typeof state !== 'string' || !expected || !safeEqual(state, expected)) return fail('google_state');
+    try {
+      const identity = await this.google.exchangeCode(code);
+      this.startSession(res, await this.auth.loginWithGoogle(identity));
+      res.redirect(302, `${web}/auth/callback`);
+    } catch (err) {
+      if (err instanceof GoogleSignInError) return fail(err.code);
+      this.logger.error(`Google sign-in failed: ${err instanceof Error ? err.message : 'unknown'}`);
+      fail('google_failed');
     }
   }
 }
