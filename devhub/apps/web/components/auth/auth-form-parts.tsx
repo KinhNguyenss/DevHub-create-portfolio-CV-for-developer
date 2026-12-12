@@ -48,7 +48,11 @@ export function Field({ id, label, icon, hint, ...input }: FieldProps) {
         <label className="text-sm font-medium text-on-surface" htmlFor={id}>
           {label}
         </label>
-        {hint && <span className="font-mono text-[11px] text-on-surface-variant">{hint}</span>}
+        {hint && (
+          <span id={`${id}-hint`} className="font-mono text-[11px] text-on-surface-variant">
+            {hint}
+          </span>
+        )}
       </div>
       <div className="relative flex items-center">
         <span className="absolute left-3.5 text-on-surface-variant text-lg" aria-hidden="true">
@@ -57,6 +61,7 @@ export function Field({ id, label, icon, hint, ...input }: FieldProps) {
         <input
           id={id}
           name={id}
+          aria-describedby={hint ? `${id}-hint` : undefined}
           className="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-outline text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-inner transition-all border border-transparent focus:border-primary/50"
           {...input}
         />
