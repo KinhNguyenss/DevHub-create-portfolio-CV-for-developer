@@ -11,7 +11,6 @@ Kiểu dữ liệu theo SRS. Dòng có (*) là bổ sung/suy luận, SRS chưa �
 | password_hash | String | bcrypt/argon2 (*). Null nếu đăng ký qua SSO (*) |
 | auth_provider | Enum | local / google / github |
 | status | Enum | unverified / active / locked / deleted |
-| subscription_tier | Enum | free / premium |
 | avatar_url (*) | String | Ảnh đại diện (FR-AUTH-06) |
 | created_at, updated_at | Datetime | |
 
@@ -54,7 +53,7 @@ SRS chỉ nêu tên và mục đích: các khối nội dung (giới thiệu, k�
 Mỗi phiên bản CV là một bản ghi riêng (FR-CV-06).
 
 ## Template
-SRS chưa có data dictionary riêng. Dựa trên FR-TPL-01/02/03 (*):
+SRS chưa có data dictionary riêng. Dựa trên FR-TPL-01/02 (*). Mọi mẫu đều miễn phí, không có cờ `is_premium`:
 
 | Trường | Kiểu | Ghi chú |
 |---|---|---|
@@ -64,25 +63,8 @@ SRS chưa có data dictionary riêng. Dựa trên FR-TPL-01/02/03 (*):
 | style | String | Phong cách, dùng để lọc |
 | preview_image_url | String | Ảnh xem trước |
 | layout_config | JSON | Cấu hình bố cục |
-| is_premium | Boolean | Chỉ Premium được dùng |
 
-## Subscription
-| Trường | Kiểu | Ràng buộc |
-|---|---|---|
-| subscription_id | UUID | PK |
-| user_id | UUID | FK -> User |
-| plan | Enum | free / premium_monthly / premium_yearly (*) |
-| start_date, end_date | Date | Thời gian hiệu lực |
-| payment_id | UUID | FK -> Payment (nếu có) |
-
-## Payment
-| Trường | Kiểu | Ràng buộc |
-|---|---|---|
-| payment_id | UUID | PK |
-| user_id | UUID | FK -> User (*) |
-| amount | Decimal | Số tiền |
-| payment_status | Enum | pending / success / failed / refunded |
-| payment_method | String | Thẻ, ví điện tử... (*) |
+`Subscription` và `Payment` trong SRS đã bị loại bỏ (xem mục "Phạm vi đã loại bỏ" trong `SKILL.md`).
 
 ## Notification (SRS chỉ nêu tên; trường gợi ý (*))
 notification_id, user_id, type, message, is_read, created_at.
