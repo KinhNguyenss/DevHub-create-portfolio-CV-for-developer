@@ -8,7 +8,9 @@ export const notificationApi = {
 
 /** "5 phút trước" style relative time in Vietnamese. */
 export function timeAgo(iso: string, now = Date.now()): string {
-  const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return "";
+  const s = Math.max(0, Math.round((now - t) / 1000));
   if (s < 60) return "vừa xong";
   const m = Math.round(s / 60);
   if (m < 60) return `${m} phút trước`;
