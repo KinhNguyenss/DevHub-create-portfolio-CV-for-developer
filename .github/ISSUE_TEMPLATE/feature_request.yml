@@ -1,0 +1,29 @@
+name: Đề xuất tính năng
+description: Thêm hoặc thay đổi một yêu cầu chức năng.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề cần giải quyết
+      description: Người dùng nào gặp khó khăn gì?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Giải pháp đề xuất
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Mã yêu cầu liên quan
+      placeholder: Ví dụ FR-PF-07, NFR-05
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí chấp nhận
+      placeholder: |
+        - Khi ..., hệ thống ...
