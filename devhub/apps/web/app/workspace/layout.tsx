@@ -8,6 +8,12 @@ import { UserBadge } from "@/components/workspace/user-badge";
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-surface text-on-surface min-h-screen flex selection:bg-primary selection:text-on-primary">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary"
+      >
+        Bỏ qua tới nội dung chính
+      </a>
       {/* Sidebar */}
       <aside className="fixed top-0 left-0 bottom-0 w-64 bg-surface-container-low/95 backdrop-blur border-r border-surface-container flex flex-col z-40 shadow-xl">
         <div className="h-16 flex items-center px-6 border-b border-surface-container">
@@ -31,7 +37,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           <NotificationBell />
         </header>
 
-        <main className="flex-1 w-full bg-surface flex flex-col">
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full bg-surface flex flex-col focus:outline-none">
           <RequireAuth>{children}</RequireAuth>
         </main>
       </div>
