@@ -57,6 +57,22 @@ Không còn lỗ hổng mức cao hoặc trung bình nào chưa xử lý.
 | 6 | Thấp (chấp nhận) | Không kiểm tra header `Origin` (kế hoạch mục 13.5 có đề cập). | Không cần thiết: API xác thực bằng header `Authorization: Bearer` (trình duyệt không tự gửi), còn cookie refresh đặt `SameSite=Strict` và chỉ gửi tới `/api/auth`. Vì vậy request giả mạo từ trang khác (CSRF) không có quyền. |
 | 7 | Thấp (chấp nhận) | Ở môi trường dev không có `RESEND_API_KEY`, nội dung email (kèm link xác thực) được in ra log. | Chỉ xảy ra khi `NODE_ENV ≠ production`. Trên production, thiếu key thì báo lỗi và không in nội dung email. |
 
+### 4.1. Cảnh báo CodeQL (security-extended) và cách xử lý
+
+Lần quét đầu tiên trên `main` (12/12/2026) mở 11 cảnh báo. Không cảnh báo nào được tắt bằng cấu hình: lỗi thật được sửa kèm test, báo nhầm được đóng trên GitHub với lý do ghi dưới đây.
+
+| Cảnh báo | Vị trí | Kết luận | Xử lý |
+|---|---|---|---|
+| #9 Incomplete multi-character sanitization (High) | `github/readme.ts` | Lỗi thật: xóa `<!--…-->` một lần có thể để lại chuỗi comment/thẻ mới (`<!<!---->--`). Văn bản này được gửi cho AI. | Xóa lặp tới khi không còn thay đổi, rồi bỏ mọi `<` `>` còn sót. Test trong `readme.spec.ts`. |
+| #1 Polynomial regular expression (High) | `shared-types/src/slug.ts` | Lỗi thật: `-+$` chạy bậc hai với chuỗi dài nhiều dấu `-` (ReDoS). | Thay bằng hàm cắt `-` tuyến tính. Test hiệu năng trong `slug.spec.ts`. |
+| #2–#5 Cookie không Secure / lộ cho client (Medium) | `auth.controller.ts` | Cần siết: cookie `state` và vé liên kết của OAuth chỉ Secure ở production. | Hai cookie này luôn `HttpOnly; Secure; SameSite=Lax`, sống 10 phút (trình duyệt vẫn nhận cookie Secure trên `http://localhost`). |
+| #7 DOM text reinterpreted as HTML (High) | `AI-Design/page8…/code.html` | Lỗi thật trong bản mẫu thiết kế (không phải code sản phẩm): tên kỹ năng người dùng gõ được đưa vào `innerHTML`. | Dựng phần tử bằng DOM API và `textContent`. |
+| #6 Password hash with insufficient effort (High) | `upload/cloudinary.ts` | Báo nhầm: đây không phải băm mật khẩu mà là chữ ký request gửi Cloudinary (SHA-1 của tham số + API secret). Mật khẩu người dùng băm bằng bcrypt (cost 12). | Đóng: *False positive*, ghi lý do. |
+| #8 Broken or weak cryptographic algorithm (High) | `upload/cloudinary.ts` | Chấp nhận rủi ro: SHA-1 là thuật toán ký mặc định của API Cloudinary; chữ ký chỉ xác thực một lần upload, không lưu trữ. Chuyển sang SHA-256 cần bật cấu hình phía tài khoản Cloudinary. | Đóng: *Won't fix*, ghi lý do; việc cần làm khi đổi key Cloudinary. |
+| #10, #11 User-controlled bypass of security check (High) | `auth.controller.ts` | Báo nhầm: `link` có mặt hay không chỉ chọn giữa "đăng nhập" và "liên kết GitHub"; vé liên kết luôn được xác minh chữ ký và hạn. `error` từ GitHub chỉ dẫn tới nhánh từ chối. Không nhánh nào cấp quyền khi bỏ qua kiểm tra. `state` luôn được so khớp bằng `safeEqual`. | Đóng: *False positive*, ghi lý do. |
+
+Ngoài CodeQL, job `secrets` trong CI chuyển từ `gitleaks-action` (bắt buộc license key đăng ký tại gitleaks.io khi repo thuộc organization) sang gitleaks CLI 8.30.1, ghim phiên bản và SHA-256, quét các commit mới của PR hoặc lần push như trước. Quét toàn bộ lịch sử bằng gitleaks cho 1 kết quả: token mẫu `abc123…` trong badge CircleCI của README mặc định NestJS, ở commit khởi tạo `8402c68`. Đây là giá trị mẫu công khai của template, không phải key; README hiện tại không còn dòng này.
+
 ## 5. Bảo vệ dữ liệu cá nhân (NFR-05, Nghị định 13/2023)
 
 - **Quyền truy cập dữ liệu:** người dùng tải được toàn bộ dữ liệu của mình (`GET /account/export`). File không chứa hash mật khẩu hay token; có test kiểm tra điều này.
