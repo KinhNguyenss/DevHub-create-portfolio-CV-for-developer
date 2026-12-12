@@ -17,6 +17,7 @@ export function timeAgo(iso: string, now = Date.now()): string {
   const h = Math.round(m / 60);
   if (h < 24) return `${h} giờ trước`;
   const d = Math.round(h / 24);
-  if (d < 30) return `${d} ngày trước`;
+  if (d < 7) return `${d} ngày trước`;
+  if (d < 30) return `${Math.floor(d / 7)} tuần trước`;
   return new Date(iso).toLocaleDateString("vi-VN");
 }
