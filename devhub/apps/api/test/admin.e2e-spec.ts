@@ -152,4 +152,47 @@ describe.skipIf(!dbUrl)('Admin, notifications and welcome email (e2e, database)'
     await prisma.user.update({ where: { id: a.id }, data: { role: 'developer' } });
     await http().get('/admin/stats').set(a.auth).expect(403);
   });
+
+  it('admin manages the template catalogue: rename, hide, order; hidden templates cannot be picked (FR-TPL-02)', async () => {
+    const admin = await signUp('tpl-admin');
+    const dev = await signUp('tpl-dev');
+    await prisma.user.update({ where: { id: admin.id }, data: { role: 'admin' } });
+    const a = await login(admin.email);
+    const original = await prisma.template.findUniqueOrThrow({ where: { key: 'terminal' } });
+
+    try {
+      // Seeded on start-up from the code's catalogue; public list needs no login.
+      const pub = (await http().get('/templates').expect(200)).body as Array<{ key: string }>;
+      expect(pub.map((t) => t.key)).toEqual(expect.arrayContaining(['dev-dark', 'terminal', 'swiss', 'bento']));
+
+      await http().get('/admin/templates').set(dev.auth).expect(403);
+      await http().patch('/admin/templates/terminal').set(dev.auth).send({ isActive: false }).expect(403);
+      await http().patch('/admin/templates/khong-co').set(a.auth).send({ isActive: false }).expect(404);
+      await http().patch('/admin/templates/terminal').set(a.auth).send({}).expect(400);
+      await http().patch('/admin/templates/terminal').set(a.auth).send({ categories: ['Không có'] }).expect(400);
+      expect((await http().patch('/admin/templates/dev-dark').set(a.auth).send({ isActive: false }).expect(400)).body.message).toContain('mặc định');
+
+      const updated = (
+        await http().patch('/admin/templates/terminal').set(a.auth).send({ name: 'Terminal Pro', tagline: 'Mới', categories: ['Developer'], isActive: false, sortOrder: 9 }).expect(200)
+      ).body;
+      expect(updated).toMatchObject({ key: 'terminal', name: 'Terminal Pro', tagline: 'Mới', categories: ['Developer'], isActive: false, sortOrder: 9 });
+
+      // Hidden: gone from the public list, still listed for admins, refused for new portfolios.
+      expect(((await http().get('/templates').expect(200)).body as Array<{ key: string }>).map((t) => t.key)).not.toContain('terminal');
+      expect(((await http().get('/admin/templates').set(a.auth).expect(200)).body as Array<{ key: string }>).at(-1)!.key).toBe('terminal');
+      expect((await http().post('/portfolios').set(dev.auth).send({ template: 'terminal' }).expect(400)).body.message).toContain('tạm ngừng');
+      await http().post('/portfolios').set(dev.auth).send({ template: 'swiss' }).expect(201);
+
+      const log = (await http().get('/admin/log').set(a.auth).expect(200)).body.items;
+      expect(log[0]).toMatchObject({ action: 'update_template', targetType: 'template', targetLabel: 'terminal' });
+
+      await http().patch('/admin/templates/terminal').set(a.auth).send({ isActive: true }).expect(200);
+      await http().post('/portfolios').set(dev.auth).send({ template: 'terminal' }).expect(201);
+    } finally {
+      await prisma.template.update({
+        where: { key: 'terminal' },
+        data: { name: original.name, tagline: original.tagline, categories: original.categories, isActive: true, sortOrder: original.sortOrder },
+      });
+    }
+  });
 });

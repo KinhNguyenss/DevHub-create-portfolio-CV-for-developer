@@ -34,4 +34,10 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...testEnv, GROQ_API_KEY: 'gsk_x' })).toThrow(/GROQ_MODEL/);
     expect(validateEnv({ ...testEnv, GROQ_API_KEY: 'gsk_x', GROQ_MODEL: 'm' }).GROQ_MODEL).toBe('m');
   });
+
+  it('Google sign-in is optional, but its id and secret come as a pair', () => {
+    expect(validateEnv({ ...testEnv, GOOGLE_CLIENT_ID: undefined, GOOGLE_CLIENT_SECRET: undefined }).GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(() => validateEnv({ ...testEnv, GOOGLE_CLIENT_SECRET: undefined })).toThrow(/GOOGLE_CLIENT_SECRET/);
+    expect(() => validateEnv({ ...testEnv, GOOGLE_CLIENT_ID: '' })).toThrow(/GOOGLE_CLIENT_ID/);
+  });
 });
