@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Both fonts ship a Vietnamese subset, so diacritics (ơ, ư, ạ, ễ…) render in the
@@ -17,6 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: "DevHub — Nền tảng Portfolio & CV cho Lập trình viên",
   description:
     "Biến hồ sơ GitHub thành Portfolio và CV lập trình viên chuyên nghiệp. Nhập dự án tự động, nâng tầm nội dung với AI, chọn giao diện mẫu tinh tế và xuất bản chỉ trong vài phút.",
