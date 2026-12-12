@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-background text-on-surface min-h-screen flex flex-col selection:bg-primary selection:text-on-primary">
       <header className="w-full py-6 px-6 md:px-12 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" aria-label="DevHub — Trang chủ" className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
             <span className="font-bold">D</span>
           </div>

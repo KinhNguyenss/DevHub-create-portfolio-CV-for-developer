@@ -12,6 +12,9 @@
 - Logo trên thanh điều hướng trang chủ dẫn về `/`. `PageHeader` cho phép bỏ trống mô tả.
 - Workspace có liên kết "Bỏ qua tới nội dung chính" cho người dùng bàn phím; tên dài ở thanh bên hiện đầy đủ khi rê chuột.
 - Test cho các slug dành riêng (gồm các trang xác thực).
+- Trang 404 riêng (đường dẫn sai, portfolio chưa xuất bản, link đã thu hồi) có nút về trang chủ và Workspace; kèm test trình duyệt.
+- Trang báo lỗi chung có nút "Thử lại" thay vì màn hình trắng; khung chờ (skeleton) khi tải trang Workspace.
+- Tiêu đề tab "Workspace · DevHub"; màu thanh trình duyệt trên điện thoại khớp nền tối.
 
 ### Sửa
 - Mục mới trong portfolio (dự án, kinh nghiệm…) không còn tự thu gọn khi đang gõ tên, trước đây chỉ lưu được ký tự đầu.
@@ -23,6 +26,7 @@
 - Nút "Sao chép" link rút gọn chỉ báo "Đã chép" khi chép thành công, ngược lại hiện lỗi.
 - Trình đọc màn hình: gợi ý dưới ô nhập đăng nhập/đặt lại mật khẩu gắn với ô qua `aria-describedby`; danh sách thông báo, chấm "chưa đọc" và logo thanh bên có nhãn.
 - Biểu tượng Cài đặt và Quản trị hiển thị dạng emoji trên mọi hệ điều hành.
+- Khi API báo quá nhiều yêu cầu (429), hiện thông báo tiếng Việt dễ hiểu. Logo ở trang đăng nhập/đăng ký có nhãn cho trình đọc màn hình.
 
 ## [1.1.0] — 2026-12-12
 

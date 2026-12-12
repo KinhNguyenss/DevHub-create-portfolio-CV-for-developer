@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { Breadcrumb, SidebarNav } from "@/components/workspace/sidebar-nav";
 import { NotificationBell } from "@/components/workspace/notification-bell";
 import { UserBadge } from "@/components/workspace/user-badge";
+
+export const metadata: Metadata = { title: "Workspace · DevHub" };
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   return (

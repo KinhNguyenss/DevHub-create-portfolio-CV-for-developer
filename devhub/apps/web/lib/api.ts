@@ -14,6 +14,7 @@ export class ApiError extends Error {
 }
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Vui lòng thử lại sau.";
+const RATE_LIMITED = "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.";
 
 export interface ApiOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -54,7 +55,9 @@ export async function apiRequest<T>(path: string, { method = "GET", body, access
       ? serverMessage
       : res.status === 404
         ? "Tính năng này chưa sẵn sàng. Vui lòng quay lại sau."
-        : (serverMessage ?? NETWORK_ERROR);
+        : res.status === 429
+          ? RATE_LIMITED
+          : (serverMessage ?? NETWORK_ERROR);
     throw new ApiError(res.status, message);
   }
   return data as T;

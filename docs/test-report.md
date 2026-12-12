@@ -78,6 +78,7 @@ Phần còn lại của API (controller, service gọi DB) được phủ bằng
 | E2E-08 | `templates.spec.ts`: thư viện liệt kê đủ mẫu, lọc theo nhóm |
 | E2E-09 | `templates.spec.ts`: admin ẩn một mẫu, thư viện không còn mẫu đó, rồi hiện lại |
 | E2E-10 | `sign-in-options.spec.ts`: trang đăng nhập chỉ hiện nhà cung cấp đã cấu hình; lỗi Google hiển thị đúng thông báo |
+| E2E-11 | `not-found.spec.ts`: đường dẫn không tồn tại trả về 404 và trang báo lỗi có nút về trang chủ |
 
 ### 4.3 Unit (`devhub/apps/api/src/**/*.spec.ts`, 25 file, 266 ca)
 
