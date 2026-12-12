@@ -8,16 +8,23 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'about', 'help', 'privacy', 'terms', 'templates', 'u', 's',
 ]);
 
+/** Trims leading and trailing "-" in linear time (a `-+$` regex is quadratic on long dash runs). */
+function trimDashes(s: string): string {
+  let start = 0;
+  let end = s.length;
+  while (start < end && s[start] === '-') start++;
+  while (end > start && s[end - 1] === '-') end--;
+  return s.slice(start, end);
+}
+
 export function normalizeSlug(input: string): string {
-  return input
+  const dashed = input
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/đ/gi, 'd')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, SLUG_MAX_LENGTH)
-    .replace(/-+$/, '');
+    .replace(/[^a-z0-9]+/g, '-');
+  return trimDashes(trimDashes(dashed).slice(0, SLUG_MAX_LENGTH));
 }
 
 export const slugSchema = z
