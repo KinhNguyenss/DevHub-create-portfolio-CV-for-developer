@@ -36,6 +36,9 @@
 | POST | `/auth/github/link-ticket` | Người dùng | Vé ngắn hạn để liên kết GitHub vào tài khoản đang đăng nhập |
 | GET | `/auth/github` | Công khai | Chuyển hướng sang GitHub OAuth (có `state`) |
 | GET | `/auth/github/callback` | Công khai | Callback OAuth; đăng nhập, tạo tài khoản hoặc liên kết |
+| GET | `/auth/providers` | Công khai | `{ github, google }`: các cách đăng nhập đang bật |
+| GET | `/auth/google` | Công khai | Chuyển hướng sang Google (OpenID Connect, có `state`). Chưa cấu hình thì về `/login?error=google_disabled` |
+| GET | `/auth/google/callback` | Công khai | Callback Google; đăng nhập, tạo tài khoản hoặc liên kết theo email đã xác thực |
 
 ## GitHub
 
