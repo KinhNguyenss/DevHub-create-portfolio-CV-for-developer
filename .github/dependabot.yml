@@ -8,6 +8,17 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Prisma 7 đổi cách cấu hình (prisma.config.ts, driver adapter) và cần
+      # migration code riêng. Nâng cấp thủ công theo kế hoạch, không qua Dependabot.
+      - dependency-name: prisma
+        update-types: [version-update:semver-major]
+      - dependency-name: "@prisma/client"
+        update-types: [version-update:semver-major]
+      # TypeScript 7 (bản native) chưa được typescript-eslint hỗ trợ: lint của web lỗi.
+      # Bỏ dòng này khi typescript-eslint công bố hỗ trợ TS 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:

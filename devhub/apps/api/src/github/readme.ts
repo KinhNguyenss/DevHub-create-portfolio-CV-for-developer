@@ -29,14 +29,27 @@ export function redactSensitive(text: string): string {
   );
 }
 
+/**
+ * Repeats a removal until the text stops changing, so removing one match can never
+ * leave a new one behind (e.g. "<!<!---->--" or "<scr<b>ipt>"). Stray angle brackets
+ * are dropped at the end, so no partial comment or tag survives.
+ */
+function stripUntilStable(text: string, pattern: RegExp, replacement: string): string {
+  let prev: string;
+  do {
+    prev = text;
+    text = text.replace(pattern, replacement);
+  } while (text !== prev);
+  return text;
+}
+
 export function sanitizeReadme(markdown: string, max = README_EXCERPT_MAX): string {
-  let text = markdown
-    .replace(/\r\n?/g, '\n')
-    .replace(/<!--[\s\S]*?-->/g, '')
+  let text = stripUntilStable(markdown.replace(/\r\n?/g, '\n'), /<!--[\s\S]*?-->/g, '')
     .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, '') // code blocks
     .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '') // linked badges
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images
-    .replace(/<[^>]+>/g, ' ') // HTML tags
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ''); // images
+  text = stripUntilStable(text, /<[^<>]*>/g, ' ') // HTML tags
+    .replace(/[<>]/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links → text
     .replace(/^\s*\[[^\]]+\]:\s*\S+.*$/gm, '') // reference links
     .replace(/^#{1,6}\s*/gm, '')
