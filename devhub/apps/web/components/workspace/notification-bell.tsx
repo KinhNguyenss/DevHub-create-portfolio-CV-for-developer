@@ -71,13 +71,14 @@ export function NotificationBell() {
         type="button"
         onClick={toggle}
         aria-expanded={open}
+        aria-haspopup="true"
         aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
         className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container text-lg"
       >
         <span aria-hidden="true">🔔</span>
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-bold flex items-center justify-center">
-            {unread > 9 ? "9+" : unread}
+            {unread > 99 ? "99+" : unread}
           </span>
         )}
       </button>
