@@ -10,6 +10,8 @@
 - Thông báo cũ hơn 7 ngày hiển thị theo tuần; huy hiệu chuông đếm tới 99+.
 - `sitemap.xml` có `lastModified`; metadata Open Graph thêm `locale`, `siteName` và thẻ Twitter.
 - Logo trên thanh điều hướng trang chủ dẫn về `/`. `PageHeader` cho phép bỏ trống mô tả.
+- Workspace có liên kết "Bỏ qua tới nội dung chính" cho người dùng bàn phím; tên dài ở thanh bên hiện đầy đủ khi rê chuột.
+- Test cho các slug dành riêng (gồm các trang xác thực).
 
 ### Sửa
 - Mục mới trong portfolio (dự án, kinh nghiệm…) không còn tự thu gọn khi đang gõ tên, trước đây chỉ lưu được ký tự đầu.
@@ -18,6 +20,9 @@
 - Slug `forgot-password`, `reset-password`, `verify-email` được dành riêng, tránh portfolio bị trang hệ thống che mất. `robots.txt` chặn thêm `/forgot-password`.
 - `timeAgo` trả về chuỗi rỗng khi ngày không hợp lệ thay vì "NaN"; `siteUrl` bỏ dấu `/` thừa ở domain Vercel.
 - Nút đăng xuất có viền focus khi dùng bàn phím; breadcrumb trong workspace là landmark điều hướng.
+- Nút "Sao chép" link rút gọn chỉ báo "Đã chép" khi chép thành công, ngược lại hiện lỗi.
+- Trình đọc màn hình: gợi ý dưới ô nhập đăng nhập/đặt lại mật khẩu gắn với ô qua `aria-describedby`; danh sách thông báo, chấm "chưa đọc" và logo thanh bên có nhãn.
+- Biểu tượng Cài đặt và Quản trị hiển thị dạng emoji trên mọi hệ điều hành.
 
 ## [1.1.0] — 2026-12-12
 
