@@ -2,9 +2,24 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi giai đoạn là một pull request vào `main`.
 
-## [Chưa phát hành] — gói nộp bài
+## [1.0.0] — 2026-12-12
 
-### Thêm
+Bản phát hành đầu tiên: đủ luồng chính (đăng ký → GitHub → portfolio → xuất bản → CV), chạy production trên Vercel + Render + Neon.
+
+### Bảo mật
+- Sửa các cảnh báo CodeQL: làm sạch README triệt để trước khi gửi AI, bỏ regex có thể gây ReDoS khi tạo slug, cookie OAuth luôn `HttpOnly; Secure; SameSite=Lax` (PR #31). Cảnh báo báo nhầm được đóng kèm lý do, ghi trong `docs/security-review.md`.
+- Job `secrets` dùng gitleaks CLI ghim phiên bản và SHA-256 (repo đã chuyển vào organization).
+- Bật Dependabot alerts và security updates, secret scanning kèm push protection, private vulnerability reporting.
+
+### Hạ tầng và quy trình
+- Repo chuyển sang organization `devhub-team-cd4`.
+- Thêm `LICENSE` (MIT), `CONTRIBUTING.md`, `CODEOWNERS`, mẫu issue, `.editorconfig`, `.nvmrc`; badge CI/CodeQL trong README.
+- Nâng phụ thuộc: GitHub Actions v7, gitleaks v3, Turborepo 2.11, React 19.3, Vitest 5, ESLint 10 (PR #25, #26). Prisma 7 và TypeScript 7 hoãn lại, Dependabot bỏ qua bản major của hai gói này.
+- Nhánh tự xóa sau khi merge; PR luôn được gợi ý cập nhật theo `main`.
+
+### Gói nộp bài
+
+#### Thêm
 - Xem trước bản nháp portfolio trên máy tính và điện thoại (FR-PF-07); trang công khai co giãn theo container nên khung hẹp hiển thị đúng bố cục mobile.
 - Đổi họ tên tài khoản lưu trên server: `PATCH /account/profile` (FR-AUTH-06).
 - Trang Tổng quan dùng dữ liệu thật (GitHub, portfolio, xuất bản, CV); trang Cài đặt hiện trạng thái GitHub thật.
@@ -12,7 +27,7 @@
 - Ngưỡng coverage 90% cho module AI; test cho `AiQuotaService`.
 - Workflow `ai-eval.yml` chạy tay đánh giá AI và red team bằng key riêng.
 
-### Bỏ
+#### Bỏ
 - Nhãn "Sắp có" và dữ liệu cố định trên trang Tổng quan và Cài đặt.
 
 ## Giai đoạn 7 — kiểm thử E2E và bàn giao (PR #14)
@@ -57,3 +72,5 @@
 ## Giai đoạn 1–2 — nền tảng
 - Monorepo Turborepo, kiểm tra biến môi trường, baseline bảo mật, CI, deploy Vercel/Render có duyệt.
 - Bỏ gói Premium và thanh toán: DevHub miễn phí hoàn toàn (05/12/2026).
+
+[1.0.0]: https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/releases/tag/v1.0.0
