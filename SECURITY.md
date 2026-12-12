@@ -7,7 +7,7 @@ Chỉ bản đang chạy trên production (nhánh `main`) được vá lỗi b�
 ## Báo cáo lỗ hổng
 
 - **Không** mở issue công khai cho lỗ hổng bảo mật.
-- Gửi báo cáo riêng qua [GitHub Security Advisories](../../security/advisories/new) của repo này.
+- Gửi báo cáo riêng qua [GitHub Security Advisories](https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/security/advisories/new) của repo này.
 - Nội dung nên có: mô tả, bước tái hiện, ảnh hưởng, phiên bản/commit, đề xuất khắc phục nếu có.
 - Không gửi kèm dữ liệu cá nhân của người dùng thật hay key/bí mật lấy được.
 

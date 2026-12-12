@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ATS_FIELDS, atsReport, CV_SYNC_PARTS, PORTFOLIO_LIMITS as L, type AtsField, type CvContent, type CvDto, type CvSyncPart, type PortfolioSummaryDto } from "@devhub/shared-types";
 import { CvSheet } from "@/components/cv/cv-sheet";
@@ -23,37 +23,48 @@ function useCvAutosave(initial: CvDto) {
   const updatedAt = useRef(initial.updatedAt);
   const pending = useRef<{ title?: string; content?: CvContent } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const running = useRef(false);
+  const running = useRef<Promise<boolean> | null>(null);
 
-  const flush = useCallback(async () => {
+  const save = useCallback(async (): Promise<boolean> => {
+    while (pending.current) {
+      const next = pending.current;
+      pending.current = null;
+      setState("saving");
+      try {
+        const saved = await cvApi.update(initial.id, { updatedAt: updatedAt.current, ...next });
+        updatedAt.current = saved.updatedAt;
+        setCv((c) => ({ ...c, updatedAt: saved.updatedAt }));
+      } catch (err) {
+        // Keep the failed patch, with any newer edits made meanwhile on top.
+        const newer = pending.current as { title?: string; content?: CvContent } | null;
+        pending.current = { ...next, ...newer };
+        setState(err instanceof ApiError && err.status === 409 ? "conflict" : "error");
+        setError(errorMessage(err));
+        return false;
+      }
+    }
+    setState("saved");
+    setError(null);
+    return true;
+  }, [initial.id]);
+
+  /**
+   * Saves now. If a save is already running, waits for it (it also picks up newer
+   * edits), so callers such as PDF export and sync never read a stale server copy.
+   * Resolves true when everything is saved.
+   */
+  const flush = useCallback((): Promise<boolean> => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    if (running.current) return;
-    running.current = true;
-    try {
-      while (pending.current) {
-        const next = pending.current;
-        pending.current = null;
-        setState("saving");
-        try {
-          const saved = await cvApi.update(initial.id, { updatedAt: updatedAt.current, ...next });
-          updatedAt.current = saved.updatedAt;
-          setCv((c) => ({ ...c, updatedAt: saved.updatedAt }));
-        } catch (err) {
-          // Keep the failed patch, with any newer edits made meanwhile on top.
-          const newer = pending.current as { title?: string; content?: CvContent } | null;
-          pending.current = { ...next, ...newer };
-          setState(err instanceof ApiError && err.status === 409 ? "conflict" : "error");
-          setError(errorMessage(err));
-          return;
-        }
-      }
-      setState("saved");
-      setError(null);
-    } finally {
-      running.current = false;
+    if (!running.current) {
+      const run = save();
+      running.current = run;
+      void run.finally(() => {
+        if (running.current === run) running.current = null;
+      });
     }
-  }, [initial.id]);
+    return running.current;
+  }, [save]);
 
   const edit = useCallback(
     (patch: { title?: string; content?: CvContent }) => {
@@ -74,8 +85,14 @@ function useCvAutosave(initial: CvDto) {
     setState("saved");
   }, []);
 
+  /** Records a PDF export without touching the content being edited. */
+  const markExported = useCallback((next: CvDto) => {
+    updatedAt.current = next.updatedAt;
+    setCv((c) => ({ ...c, updatedAt: next.updatedAt, lastExportedAt: next.lastExportedAt }));
+  }, []);
+
   useEffect(() => () => void flush(), [flush]);
-  return { cv, edit, flush, replace, state, error };
+  return { cv, edit, flush, replace, markExported, state, error };
 }
 
 export default function CvEditorPage({ params }: { params: Promise<{ id: string }> }) {
@@ -101,7 +118,7 @@ export default function CvEditorPage({ params }: { params: Promise<{ id: string 
 }
 
 function Editor({ initial, onReload }: { initial: CvDto; onReload: () => void }) {
-  const { cv, edit, flush, replace, state, error } = useCvAutosave(initial);
+  const { cv, edit, flush, replace, markExported, state, error } = useCvAutosave(initial);
   const [notice, setNotice] = useState<{ kind: "ok" | "error" | "info"; text: string } | null>(null);
   const c = cv.content;
   const set = (patch: Partial<CvContent>) => edit({ content: { ...c, ...patch } });
@@ -109,11 +126,13 @@ function Editor({ initial, onReload }: { initial: CvDto; onReload: () => void })
   useUnsavedWarning(state !== "saved");
 
   async function downloadPdf() {
-    await flush();
-    try {
-      replace(await cvApi.exported(cv.id));
-    } catch {
-      /* export timestamp is best-effort; printing still works */
+    // Only stamp the export once the server has every edit; a failed save keeps its edits and lock.
+    if (await flush()) {
+      try {
+        markExported(await cvApi.exported(cv.id));
+      } catch {
+        /* export timestamp is best-effort; printing still works */
+      }
     }
     // The browser's print dialog saves an A4 PDF ("Save as PDF"); see @media print in globals.css.
     window.print();
@@ -223,15 +242,16 @@ function Editor({ initial, onReload }: { initial: CvDto; onReload: () => void })
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  const headingId = useId();
   return (
-    <section className="rounded-xl bg-surface-container-low border border-surface-container p-5 space-y-4">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section aria-labelledby={headingId} className="rounded-xl bg-surface-container-low border border-surface-container p-5 space-y-4">
+      <h2 id={headingId} className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
   );
 }
 
-function SyncPanel({ cv, beforeSync, onSynced, onError }: { cv: CvDto; beforeSync: () => Promise<void>; onSynced: (cv: CvDto) => void; onError: (text: string) => void }) {
+function SyncPanel({ cv, beforeSync, onSynced, onError }: { cv: CvDto; beforeSync: () => Promise<boolean>; onSynced: (cv: CvDto) => void; onError: (text: string) => void }) {
   const [portfolios, setPortfolios] = useState<PortfolioSummaryDto[]>([]);
   const [source, setSource] = useState("");
   const [parts, setParts] = useState<CvSyncPart[]>([...CV_SYNC_PARTS]);
@@ -253,7 +273,7 @@ function SyncPanel({ cv, beforeSync, onSynced, onError }: { cv: CvDto; beforeSyn
     if (!window.confirm(`Thay ${parts.map((p) => CV_SYNC_LABELS[p]).join(", ")} trong CV bằng dữ liệu từ portfolio?`)) return;
     setBusy(true);
     try {
-      await beforeSync();
+      if (!(await beforeSync())) return; // unsaved edits stay; the save error is already shown
       const fresh = await cvApi.get(cv.id);
       onSynced(await cvApi.sync(cv.id, { updatedAt: fresh.updatedAt, portfolioId: source, parts }));
     } catch (err) {

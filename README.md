@@ -4,23 +4,33 @@
 
 DevHub giúp lập trình viên tạo trang **portfolio công khai** và **CV chuẩn ATS** từ dữ liệu GitHub. Nội dung giới thiệu, mô tả dự án và gợi ý kỹ năng được AI soạn nháp; người dùng duyệt từng bản nháp trước khi lưu.
 
+**Bản chạy thật:** web <https://devhub-web-delta.vercel.app> · API <https://devhub-api-u5m8.onrender.com/health> (gói miễn phí, lần gọi đầu có thể chậm 30–60 giây).
+
+**Dùng thử nhanh:**
+
+1. Mở trang web, bấm **Đăng nhập với GitHub** (hoặc đăng ký bằng email rồi bấm link xác thực trong thư).
+2. Vào **Dự án GitHub**, bấm **Đồng bộ GitHub** và đánh dấu vài dự án nổi bật.
+3. Vào **Portfolio Web** → **Tạo portfolio**: dữ liệu được điền sẵn, bấm **Gợi ý bằng AI** để có bản nháp giới thiệu, chọn mẫu giao diện rồi **Xuất bản**.
+4. Mở link `/{slug}` ở cửa sổ ẩn danh, tạo **link rút gọn và mã QR**, xem **Thống kê lượt xem**.
+5. Vào **Quản lý CV / Resume** → **Tạo CV** từ portfolio, xem gợi ý ATS và bấm **Tải PDF**.
+
 - **Web:** Next.js 16 (React 19, Tailwind 4), deploy trên Vercel.
 - **API:** NestJS 12 + Prisma 6 + PostgreSQL (Neon), deploy trên Render.
 - **AI:** Gemini → Groq → bộ quy tắc (tự chuyển sang lớp sau khi lớp trước lỗi). Key AI chỉ nằm ở backend.
-- **Dịch vụ ngoài:** Resend (email), Cloudinary (ảnh), GitHub OAuth (đăng nhập).
+- **Dịch vụ ngoài:** Resend (email), Cloudinary (ảnh), GitHub OAuth và Google (đăng nhập; Google là tùy chọn).
 
 ## Tính năng
 
 | Nhóm | Tính năng |
 |---|---|
-| Tài khoản | Đăng ký/đăng nhập bằng email hoặc GitHub. Xác thực email. Quên mật khẩu. Khóa 15 phút sau 5 lần đăng nhập sai. Email chào mừng. |
+| Tài khoản | Đăng ký/đăng nhập bằng email, GitHub hoặc Google (nút Google chỉ hiện khi đã cấu hình). Xác thực email. Quên mật khẩu. Khóa 15 phút sau 5 lần đăng nhập sai. Email chào mừng. |
 | GitHub | Đồng bộ hồ sơ và repo, chọn dự án nổi bật. |
-| Portfolio | Mỗi tài khoản tối đa 5 portfolio. 7 mục nội dung, 4 mẫu giao diện, tự lưu và cảnh báo khi hai tab sửa cùng lúc. AI viết phần giới thiệu, mô tả dự án và gợi ý kỹ năng. Xuất bản ra `/{slug}`, bật/tắt công khai. |
+| Portfolio | Mỗi tài khoản tối đa 5 portfolio. 7 mục nội dung, 4 mẫu giao diện có bộ lọc theo nhóm, nhập dữ liệu từ CV cũ hoặc LinkedIn (chỉ điền ô trống, không ghi đè), tự lưu và cảnh báo khi hai tab sửa cùng lúc. AI viết phần giới thiệu, mô tả dự án và gợi ý kỹ năng. Xuất bản ra `/{slug}`, bật/tắt công khai. |
 | CV | Nhiều phiên bản CV. Đồng bộ dữ liệu từ portfolio. Gợi ý từ khóa ATS theo lĩnh vực. Xuất PDF khổ A4. |
 | Chia sẻ | Link rút gọn `/s/{mã}` kèm mã QR, đếm lượt mở. Upload ảnh đại diện và ảnh dự án. |
 | Thống kê | Biểu đồ lượt xem theo ngày và nguồn truy cập (không tính lượt xem của chính chủ). |
 | Dữ liệu cá nhân | Tải toàn bộ dữ liệu (JSON). Xóa tài khoản: gỡ mọi trang công khai ngay, xóa vĩnh viễn sau 30 ngày (Nghị định 13/2023). |
-| Quản trị | Số liệu tổng quan. Khóa/mở khóa người dùng, ẩn/bỏ ẩn portfolio (bắt buộc ghi lý do). Nhật ký kiểm duyệt. |
+| Quản trị | Số liệu tổng quan. Khóa/mở khóa người dùng, ẩn/bỏ ẩn portfolio (bắt buộc ghi lý do). Quản lý mẫu giao diện: đổi tên, mô tả, nhóm, thứ tự, ẩn/hiện. Nhật ký kiểm duyệt. |
 | Thông báo | Chuông thông báo trong ứng dụng, kèm email qua Resend. |
 
 ## Cấu trúc thư mục
@@ -32,9 +42,12 @@ devhub/                  monorepo Turborepo
   packages/shared-types/ schema zod và kiểu dữ liệu dùng chung cho API và web
   e2e/                   test trình duyệt (Playwright) cho luồng chính
   scripts/               quét key trong bundle web
-docs/                    báo cáo AI, rà soát bảo mật
+docs/                    kiến trúc, API, báo cáo kiểm thử, AI, bảo mật, hướng dẫn lấy key
+AI-SDLC/                 tài liệu từng giai đoạn SDLC có AI hỗ trợ (yêu cầu → triển khai)
+AI-Design/               bản thiết kế giao diện ban đầu (ảnh, HTML, DESIGN.md)
+.agents/skills/          quy ước code và quy tắc nghiệp vụ dùng khi lập trình cùng AI
+.github/                 CI (test, gitleaks, audit, e2e, deploy), CodeQL, Dependabot, mẫu issue/PR
 render.yaml              cấu hình Render cho API
-.github/workflows/       CI (test, gitleaks, audit, e2e, deploy), CodeQL
 ```
 
 ## Chạy trên máy
@@ -76,11 +89,13 @@ Mẫu đầy đủ nằm ở `devhub/.env.example`. File `.env` đã có trong `
 | `JWT_SECRET`, `JWT_REFRESH_SECRET`, `REVALIDATE_SECRET` | Có | Tự sinh: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `TOKEN_ENCRYPTION_KEY` | Có | Tự sinh 32 byte: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Có | GitHub → Settings → Developer settings → OAuth Apps. Callback: `<web>/api/auth/github/callback`. Dev và production dùng hai app riêng. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Không | Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web). Redirect: `<web>/api/auth/google/callback`. Đặt cả hai hoặc không đặt; xem `docs/HUONG-DAN-LAY-KEY.md`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Không | Google AI Studio → Get API key. Model khuyên dùng: `gemini-3.5-flash-lite`. |
 | `GROQ_API_KEY`, `GROQ_MODEL` | Không | console.groq.com → API Keys. Model: `openai/gpt-oss-120b`. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Có trên production | resend.com → API Keys. Cần xác minh domain gửi thư. |
 | `CLOUDINARY_URL` | Không | Cloudinary → Dashboard → API environment variable (dạng `cloudinary://…`). |
 | `FRONTEND_URL` | Có | Địa chỉ web, ví dụ `https://<tên>.vercel.app`. |
+| `SITE_URL` | Không | Địa chỉ công khai của web cho `sitemap.xml`, `robots.txt` và Open Graph. Trên Vercel tự lấy domain production nếu để trống. |
 | `AI_PROVIDER` | Không | `auto` (mặc định), `mock` hoặc `rules`. |
 | `AI_DAILY_LIMIT_PER_USER`, `AI_GLOBAL_DAILY_BUDGET` | Không | Hạn mức AI, mặc định 10 lượt/người/ngày và 200 lượt/ngày. |
 | `MAX_PORTFOLIOS_PER_USER`, `MAX_CVS_PER_USER` | Không | Mặc định 5 và 10. |
@@ -98,6 +113,8 @@ E2E_DATABASE_URL=postgresql://... npm run test:browser -w @devhub/e2e    # luồ
 ```
 
 Lần đầu chạy test trình duyệt, cài trình duyệt bằng `npx playwright install chromium` (trong `devhub/e2e`). Nếu muốn dùng Chrome đã có sẵn trên máy, đặt `PW_CHANNEL=chrome`. Hai bộ e2e **xóa và seed lại dữ liệu**, nên chỉ trỏ vào database dành riêng cho test, không bao giờ trỏ vào production.
+
+Kết quả gần nhất: **266 unit test, 34 test API e2e, 10 test trình duyệt đều đạt**, `npm audit` 0 lỗ hổng, kèm kiểm thử thủ công từng tính năng. Chi tiết, độ phủ mã và ma trận FR → test ở [`docs/test-report.md`](docs/test-report.md).
 
 CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, typecheck, lint, unit test, API e2e, test trình duyệt, build và quét bundle web tìm key. Đánh giá AI và bộ tấn công prompt injection chạy riêng, xem `docs/ai-eval-report.md` và `docs/ai-redteam-report.md`.
 
@@ -129,17 +146,21 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 | `CHANGELOG.md` | Lịch sử thay đổi theo từng giai đoạn |
 | `SECURITY.md` | Chính sách báo cáo lỗ hổng |
 | `CONTRIBUTING.md` | Quy trình nhánh, commit, PR, review và quy ước code |
+| `CODE_OF_CONDUCT.md` | Bộ quy tắc ứng xử (Contributor Covenant 2.1) |
 | `LICENSE` | Giấy phép MIT |
 | `docs/ai-eval-report.md` | Kết quả đánh giá chất lượng AI theo từng phiên bản prompt |
 | `docs/ai-redteam-report.md` | Kết quả bộ tấn công prompt injection |
 | `docs/security-review.md` | Đối chiếu OWASP, các phát hiện và cách xử lý, quy trình đổi key |
+| `docs/HUONG-DAN-LAY-KEY.md` | Hướng dẫn tạo từng key/dịch vụ ngoài |
+| `AI-SDLC/`, `AI-Design/`, `chapter3_devhub.md` | Tài liệu quy trình SDLC có AI, thiết kế giao diện, bài phân tích sản phẩm |
 | `implementation_plan_v2.md`, `devhub/tasks/prd-devhub.md` | Kế hoạch triển khai và PRD |
 | `SRS_DevHub_PortfolioCV.docx`, `PRD_DevHub_Portfolio_CV.docx` | Đặc tả yêu cầu |
 | Tab Actions trên GitHub | Lịch sử CI cho từng PR |
 
 ## Giới hạn đã biết
 
-- Ngoài phạm vi bản nộp: đăng nhập Google (FR-AUTH-04, đã có GitHub), quản lý mẫu cho admin (FR-TPL-02), nhập dữ liệu từ LinkedIn/CV cũ (FR-INT-02). Chi tiết ở `docs/test-report.md` mục 5.
+- Đăng nhập bằng Google chỉ hiện khi đã tạo OAuth client của Google và đặt `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; khi app Google còn ở chế độ Testing, chỉ email trong danh sách Test users đăng nhập được.
+- Admin quản lý được danh mục mẫu (tên, mô tả, nhóm, thứ tự, ẩn/hiện), nhưng bố cục của một mẫu mới vẫn phải viết bằng code và phát hành.
 - Gói miễn phí của Render ngủ sau 15 phút không có request, nên lần gọi đầu có thể chậm khoảng 30–60 giây. Dùng UptimeRobot ping `/health` để giữ API thức.
 - Xuất PDF dùng hộp thoại in của trình duyệt (`window.print()`), nên kết quả hiển thị đúng nhất trên Chrome và Edge.
 - Access token còn hiệu lực tối đa 15 phút sau khi tài khoản bị khóa hoặc xóa; refresh token bị thu hồi ngay (xem mục 4 của báo cáo bảo mật).
