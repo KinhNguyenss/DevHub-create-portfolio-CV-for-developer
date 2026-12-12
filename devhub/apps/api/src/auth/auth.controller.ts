@@ -29,6 +29,7 @@ export const OAUTH_LINK_COOKIE = 'devhub_oauth_link';
 // Paths as the browser sees them: the web app proxies /api/* to this API.
 export const REFRESH_COOKIE_PATH = '/api/auth';
 const OAUTH_COOKIE_PATH = '/api/auth/github';
+const OAUTH_COOKIE_TTL_MS = 10 * 60 * 1000;
 
 // Brute-force-sensitive routes. Note: behind the Vercel proxy many users can
 // share an IP, so this stays moderate; account lockout is the real defence.
@@ -124,9 +125,14 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
-  private oauthCookie(): CookieOptions {
-    // Lax, not Strict: the cookies must come back on GitHub's top-level redirect.
-    return { httpOnly: true, secure: this.secure, sameSite: 'lax', path: OAUTH_COOKIE_PATH };
+  /**
+   * OAuth state / link-ticket cookies: HttpOnly, always Secure (browsers accept Secure
+   * cookies on http://localhost, so dev still works), Lax not Strict because they must
+   * come back on GitHub's top-level redirect, 10-minute lifetime.
+   */
+  private oauthCookie(lifetime = true): CookieOptions {
+    const base: CookieOptions = { httpOnly: true, secure: true, sameSite: 'lax', path: OAUTH_COOKIE_PATH };
+    return lifetime ? { ...base, maxAge: OAUTH_COOKIE_TTL_MS } : base;
   }
 
   /** For a signed-in user: a 5-minute ticket for /api/auth/github?link=… (connect GitHub). */
@@ -143,12 +149,12 @@ export class AuthController {
     const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
     if (link !== undefined) {
       if (typeof link !== 'string' || !this.tokens.verifyLinkTicket(link)) return res.redirect(302, `${web}/workspace/projects?github=link_expired`);
-      res.cookie(OAUTH_LINK_COOKIE, link, { ...this.oauthCookie(), maxAge: 10 * 60 * 1000 });
+      res.cookie(OAUTH_LINK_COOKIE, link, this.oauthCookie());
     } else {
-      res.clearCookie(OAUTH_LINK_COOKIE, this.oauthCookie());
+      res.clearCookie(OAUTH_LINK_COOKIE, this.oauthCookie(false));
     }
     const state = randomToken();
-    res.cookie(OAUTH_STATE_COOKIE, state, { ...this.oauthCookie(), maxAge: 10 * 60 * 1000 });
+    res.cookie(OAUTH_STATE_COOKIE, state, this.oauthCookie());
     res.redirect(302, this.github.authorizeUrl(state));
   }
 
@@ -164,8 +170,8 @@ export class AuthController {
     const web = frontendOrigin(this.config.get('FRONTEND_URL', { infer: true }));
     const expected = readCookie(req.headers.cookie, OAUTH_STATE_COOKIE);
     const linkTicket = readCookie(req.headers.cookie, OAUTH_LINK_COOKIE);
-    res.clearCookie(OAUTH_STATE_COOKIE, this.oauthCookie());
-    res.clearCookie(OAUTH_LINK_COOKIE, this.oauthCookie());
+    res.clearCookie(OAUTH_STATE_COOKIE, this.oauthCookie(false));
+    res.clearCookie(OAUTH_LINK_COOKIE, this.oauthCookie(false));
     // Connecting from the workspace returns there; signing in returns to /login.
     const fail = (reason: string) => res.redirect(302, linkTicket ? `${web}/workspace/projects?github=${reason}` : `${web}/login?error=${reason}`);
 
