@@ -6,6 +6,14 @@ DevHub giúp lập trình viên tạo trang **portfolio công khai** và **CV ch
 
 **Bản chạy thật:** web <https://devhub-web-delta.vercel.app> · API <https://devhub-api-u5m8.onrender.com/health> (gói miễn phí, lần gọi đầu có thể chậm 30–60 giây).
 
+**Dùng thử nhanh:**
+
+1. Mở trang web, bấm **Đăng nhập với GitHub** (hoặc đăng ký bằng email rồi bấm link xác thực trong thư).
+2. Vào **Dự án GitHub**, bấm **Đồng bộ GitHub** và đánh dấu vài dự án nổi bật.
+3. Vào **Portfolio Web** → **Tạo portfolio**: dữ liệu được điền sẵn, bấm **Gợi ý bằng AI** để có bản nháp giới thiệu, chọn mẫu giao diện rồi **Xuất bản**.
+4. Mở link `/{slug}` ở cửa sổ ẩn danh, tạo **link rút gọn và mã QR**, xem **Thống kê lượt xem**.
+5. Vào **Quản lý CV / Resume** → **Tạo CV** từ portfolio, xem gợi ý ATS và bấm **Tải PDF**.
+
 - **Web:** Next.js 16 (React 19, Tailwind 4), deploy trên Vercel.
 - **API:** NestJS 12 + Prisma 6 + PostgreSQL (Neon), deploy trên Render.
 - **AI:** Gemini → Groq → bộ quy tắc (tự chuyển sang lớp sau khi lớp trước lỗi). Key AI chỉ nằm ở backend.
@@ -34,9 +42,12 @@ devhub/                  monorepo Turborepo
   packages/shared-types/ schema zod và kiểu dữ liệu dùng chung cho API và web
   e2e/                   test trình duyệt (Playwright) cho luồng chính
   scripts/               quét key trong bundle web
-docs/                    báo cáo AI, rà soát bảo mật
+docs/                    kiến trúc, API, báo cáo kiểm thử, AI, bảo mật, hướng dẫn lấy key
+AI-SDLC/                 tài liệu từng giai đoạn SDLC có AI hỗ trợ (yêu cầu → triển khai)
+AI-Design/               bản thiết kế giao diện ban đầu (ảnh, HTML, DESIGN.md)
+.agents/skills/          quy ước code và quy tắc nghiệp vụ dùng khi lập trình cùng AI
+.github/                 CI (test, gitleaks, audit, e2e, deploy), CodeQL, Dependabot, mẫu issue/PR
 render.yaml              cấu hình Render cho API
-.github/workflows/       CI (test, gitleaks, audit, e2e, deploy), CodeQL
 ```
 
 ## Chạy trên máy
@@ -103,6 +114,8 @@ E2E_DATABASE_URL=postgresql://... npm run test:browser -w @devhub/e2e    # luồ
 
 Lần đầu chạy test trình duyệt, cài trình duyệt bằng `npx playwright install chromium` (trong `devhub/e2e`). Nếu muốn dùng Chrome đã có sẵn trên máy, đặt `PW_CHANNEL=chrome`. Hai bộ e2e **xóa và seed lại dữ liệu**, nên chỉ trỏ vào database dành riêng cho test, không bao giờ trỏ vào production.
 
+Kết quả gần nhất: **266 unit test, 34 test API e2e, 10 test trình duyệt đều đạt**, `npm audit` 0 lỗ hổng, kèm kiểm thử thủ công từng tính năng. Chi tiết, độ phủ mã và ma trận FR → test ở [`docs/test-report.md`](docs/test-report.md).
+
 CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, typecheck, lint, unit test, API e2e, test trình duyệt, build và quét bundle web tìm key. Đánh giá AI và bộ tấn công prompt injection chạy riêng, xem `docs/ai-eval-report.md` và `docs/ai-redteam-report.md`.
 
 ## Deploy
@@ -138,6 +151,8 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 | `docs/ai-eval-report.md` | Kết quả đánh giá chất lượng AI theo từng phiên bản prompt |
 | `docs/ai-redteam-report.md` | Kết quả bộ tấn công prompt injection |
 | `docs/security-review.md` | Đối chiếu OWASP, các phát hiện và cách xử lý, quy trình đổi key |
+| `docs/HUONG-DAN-LAY-KEY.md` | Hướng dẫn tạo từng key/dịch vụ ngoài |
+| `AI-SDLC/`, `AI-Design/`, `chapter3_devhub.md` | Tài liệu quy trình SDLC có AI, thiết kế giao diện, bài phân tích sản phẩm |
 | `implementation_plan_v2.md`, `devhub/tasks/prd-devhub.md` | Kế hoạch triển khai và PRD |
 | `SRS_DevHub_PortfolioCV.docx`, `PRD_DevHub_Portfolio_CV.docx` | Đặc tả yêu cầu |
 | Tab Actions trên GitHub | Lịch sử CI cho từng PR |

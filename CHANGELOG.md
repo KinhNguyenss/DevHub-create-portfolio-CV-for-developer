@@ -6,6 +6,12 @@
 
 ### Thêm
 - `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, bản tiếng Việt).
+- README: hướng dẫn dùng thử nhanh, cấu trúc thư mục đầy đủ, tóm tắt kết quả kiểm thử. Báo cáo kiểm thử thêm mục kiểm thử thủ công từng tính năng.
+
+### Sửa
+- Mục mới trong portfolio (dự án, kinh nghiệm…) không còn tự thu gọn khi đang gõ tên, trước đây chỉ lưu được ký tự đầu.
+- Bấm "Tải PDF" khi CV đang tự lưu không còn làm giao diện quay về bản cũ (PDF thiếu nội dung, có thể ghi đè dữ liệu). Đồng bộ từ portfolio dừng lại nếu lưu thất bại.
+- Nhật ký kiểm duyệt ghi email người dùng khi khóa/mở khóa, bỏ chữ lặp.
 
 ## [1.1.0] — 2026-12-12
 

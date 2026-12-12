@@ -147,6 +147,7 @@ describe.skipIf(!dbUrl)('Admin, notifications and welcome email (e2e, database)'
     const log = (await http().get('/admin/log').set(a.auth).expect(200)).body.items.filter((r: { targetId: string }) => r.targetId === p.id || r.targetId === owner.id);
     expect(log.map((r: { action: string }) => r.action)).toEqual(['unlock_user', 'lock_user', 'restore_portfolio', 'hide_portfolio']);
     expect(log.find((r: { action: string }) => r.action === 'hide_portfolio')).toMatchObject({ reason: 'Nội dung vi phạm điều khoản', targetLabel: p.slug });
+    expect(log.find((r: { action: string }) => r.action === 'lock_user')).toMatchObject({ targetType: 'user', targetLabel: owner.email, reason: 'Spam' });
 
     // Demoted in the DB: the still-valid admin token stops working at once.
     await prisma.user.update({ where: { id: a.id }, data: { role: 'developer' } });

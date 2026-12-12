@@ -10,6 +10,16 @@ type Props<T extends SectionType> = { portfolioId: string; value: SectionContent
 
 // ---------- generic list of items ----------
 
+/** A collapsible item. A new, untitled item starts open and stays open while its title is typed. */
+function ItemCard({ startOpen, children }: { startOpen: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group rounded-lg border border-surface-container-high bg-surface-container-lowest">
+      {children}
+    </details>
+  );
+}
+
 export function ItemList<I>({
   items,
   onChange,
@@ -35,7 +45,7 @@ export function ItemList<I>({
   return (
     <div className="space-y-3">
       {items.map((item, i) => (
-        <details key={i} open={!title(item)} className="group rounded-lg border border-surface-container-high bg-surface-container-lowest">
+        <ItemCard key={i} startOpen={!title(item)}>
           <summary className="flex items-center justify-between gap-2 px-4 py-2.5 cursor-pointer text-sm">
             <span className="font-medium truncate">{title(item) || "(chưa đặt tên)"}</span>
             <span className="flex items-center gap-1" onClick={(e) => e.preventDefault()}>
@@ -45,7 +55,7 @@ export function ItemList<I>({
             </span>
           </summary>
           <div className="grid gap-3 sm:grid-cols-2 p-4 pt-1">{render(item, (patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it))), i)}</div>
-        </details>
+        </ItemCard>
       ))}
       <Button onClick={() => onChange([...items, empty])} disabled={items.length >= max}>
         + {addLabel}

@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử DevHub
 
-Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34 đến #38 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
+Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34 đến #40 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
 
 ## 1. Tóm tắt
 
@@ -70,9 +70,9 @@ Phần còn lại của API (controller, service gọi DB) được phủ bằng
 | Mã | Ca kiểm thử |
 |---|---|
 | E2E-01 | sai mật khẩu bị từ chối, đúng mật khẩu vào workspace |
-| E2E-02 | portfolio điền sẵn từ GitHub, AI gợi ý (mock), tự lưu, xem trước desktop/mobile, nhập dữ liệu từ CV cũ, xuất bản |
+| E2E-02 | portfolio điền sẵn từ GitHub, AI gợi ý (mock), tự lưu, thêm dự án mới (ô không tự thu gọn khi đang gõ), xem trước desktop/mobile, nhập dữ liệu từ CV cũ, xuất bản |
 | E2E-03 | khách ẩn danh xem trang công khai, được đếm đúng 1 lượt; slug không tồn tại trả 404 |
-| E2E-04 | tạo CV từ portfolio, có gợi ý ATS |
+| E2E-04 | tạo CV từ portfolio, có gợi ý ATS; thêm từ khóa ATS rồi bấm Tải PDF ngay khi đang tự lưu, nội dung mới vẫn được giữ |
 | E2E-05 | xuất dữ liệu cá nhân, xóa tài khoản |
 | E2E-06, 07 | `seo.spec.ts`: `robots.txt` chặn khu vực riêng tư; `sitemap.xml` chỉ liệt kê trang công khai |
 | E2E-08 | `templates.spec.ts`: thư viện liệt kê đủ mẫu, lọc theo nhóm |
@@ -150,7 +150,28 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 
 Đánh giá bảo mật chi tiết theo OWASP Top 10 và OWASP LLM Top 10: [security-review.md](security-review.md).
 
-## 7. Kiểm tra trên production (smoke test)
+## 7. Kiểm thử thủ công từng tính năng
+
+Ngày 12/12/2026, chạy bản build production trên máy (database test riêng, AI mock, không có Resend nên email in ra log), thao tác trực tiếp trên trình duyệt bằng một tài khoản đăng ký mới và tài khoản admin.
+
+| Nhóm | Thao tác đã thử | Kết quả |
+|---|---|---|
+| Tài khoản | Đăng ký (mật khẩu ngắn bị chặn), đăng nhập khi chưa xác thực bị từ chối, xác thực qua link email, đăng nhập, đổi họ tên, đăng xuất | Đạt |
+| Mật khẩu | Quên mật khẩu → link đặt lại → mật khẩu cũ không dùng được; sai 5 lần → khóa 15 phút, kể cả khi nhập đúng | Đạt |
+| Thông báo | Chuông hiện 1 thông báo chào mừng sau khi xác thực | Đạt |
+| Portfolio (không có GitHub) | Tạo portfolio, slug tiếng Việt không dấu, kỹ năng, kinh nghiệm, dự án, đổi mẫu Bento Grid; AI báo cần kết nối GitHub; xuất bản bị chặn khi chưa có dự án, có thông báo rõ | Đạt sau khi sửa lỗi 1 |
+| Chia sẻ | Tạo link rút gọn, mã QR, link chuyển đúng tới trang công khai, Open Graph đúng tên | Đạt |
+| CV | Tạo CV từ portfolio, gợi ý ATS, thêm từ khóa, Tải PDF (`window.print`), ghi thời điểm xuất | Đạt sau khi sửa lỗi 2 |
+| Dự án GitHub | Danh sách repo, nổi bật, lọc ngôn ngữ, sắp xếp; báo cần kết nối lại khi token GitHub không còn hiệu lực | Đạt |
+| Quản trị | Số liệu tổng quan, khóa tài khoản (bắt buộc lý do, đăng nhập bị chặn 403), mở khóa, ẩn portfolio (trang công khai và link rút gọn trả 404), bỏ ẩn, nhật ký | Đạt sau khi sửa lỗi 3 |
+
+Lỗi tìm thấy và đã sửa (PR #40):
+
+1. **Mục mới trong portfolio tự thu gọn khi đang gõ tên.** Gõ "Shop Online" chỉ lưu được "S" vì ô nhập bị ẩn sau ký tự đầu. Nguyên nhân: `<details open>` bị điều khiển theo việc tiêu đề còn trống. Sửa: mục mới chỉ mở lúc đầu, sau đó người dùng tự đóng/mở.
+2. **Bấm "Tải PDF" đúng lúc đang tự lưu làm CV quay về bản cũ.** PDF thiếu nội dung vừa sửa, và lần sửa tiếp theo có thể ghi đè dữ liệu đã lưu. Nguyên nhân: `flush()` trả về ngay khi đang có lần lưu chạy, rồi giao diện bị thay bằng bản đọc từ server. Sửa: `flush()` chờ lần lưu đang chạy; xuất PDF chỉ cập nhật thời điểm xuất, không thay nội dung. Đồng bộ từ portfolio cũng dừng nếu lưu thất bại.
+3. **Nhật ký kiểm duyệt hiển thị lặp chữ** ("Khóa tài khoản tài khoản 6d28…", "Cập nhật mẫu mẫu bento"). Sửa: nhật ký khóa/mở khóa lưu email người dùng và hiển thị email.
+
+## 8. Kiểm tra trên production (smoke test)
 
 Ngày 12/12/2026, sau khi deploy v1.0.0 (web trên Vercel, API trên Render, commit `43d1a11`). Chỉ gọi các trang và endpoint công khai, không tạo tài khoản trên production.
 
@@ -176,7 +197,7 @@ Kiểm tra lại sau khi deploy v1.1.0 (commit `5ea5f71`, CI #88 xanh):
 | Trang `/`, `/login`, `/register`, `/workspace/overview`, `robots.txt`, `sitemap.xml` | 200 |
 | Chạy lại toàn bộ trên máy: build, typecheck, lint, 266 unit, 34 API e2e, 10 browser e2e, `npm audit` | Tất cả đạt, 0 lỗ hổng |
 
-## 8. Cách chạy lại
+## 9. Cách chạy lại
 
 ```bash
 cd devhub
@@ -191,7 +212,7 @@ npx playwright install chromium
 E2E_DATABASE_URL=<url-db-test> npm run test:browser -w @devhub/e2e
 ```
 
-## 9. Hạn chế đã biết
+## 10. Hạn chế đã biết
 
 - Luồng onboarding (chọn mục tiêu, kết nối GitHub, hồ sơ) chưa có kiểm thử tự động ở giao diện, mới kiểm thủ công.
 - Xuất PDF dùng chức năng in của trình duyệt; kiểm thử tự động chỉ xác nhận API ghi nhận lần xuất, không so sánh nội dung PDF.
