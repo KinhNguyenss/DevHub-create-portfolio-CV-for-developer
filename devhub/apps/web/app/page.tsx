@@ -27,12 +27,12 @@ export default async function Home() {
       {/* ─── Navbar ─── */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.35)]">
         <div className="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <Link href="/" aria-label="DevHub — Trang chủ" className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <span className="text-on-primary font-bold text-sm">D</span>
             </div>
             <span className="text-xl font-semibold text-on-surface tracking-tight">DevHub</span>
-          </div>
+          </Link>
           <nav className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors">Tính năng</a>
             <a href="#templates" className="text-sm text-on-surface-variant hover:text-on-surface transition-colors">Mẫu giao diện</a>
