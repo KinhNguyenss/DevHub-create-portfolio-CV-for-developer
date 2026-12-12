@@ -2,6 +2,14 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi giai đoạn là một pull request vào `main`.
 
+## [Chưa phát hành]
+
+### Thêm
+- `robots.txt` (chặn khu vực đăng nhập, onboarding, API) và `sitemap.xml` (chỉ các trang công khai cố định, không liệt kê portfolio của người dùng); `metadataBase` cho Open Graph; biến `SITE_URL` tùy chọn.
+
+### Bảo mật
+- Ghim `minimatch` 11.0.12 bên trong `@nestjs/cli` (Dependabot alert #1).
+
 ## [1.0.0] — 2026-12-12
 
 Bản phát hành đầu tiên: đủ luồng chính (đăng ký → GitHub → portfolio → xuất bản → CV), chạy production trên Vercel + Render + Neon.
