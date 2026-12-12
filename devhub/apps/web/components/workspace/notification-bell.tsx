@@ -102,7 +102,7 @@ export function NotificationBell() {
                 <li key={n.id}>
                   <button type="button" onClick={() => openItem(n)} className={`w-full text-left px-4 py-3 hover:bg-surface-container ${n.readAt ? "opacity-70" : ""}`}>
                     <div className="flex items-start gap-2">
-                      {!n.readAt && <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" aria-label="Chưa đọc" />}
+                      {!n.readAt && <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" role="img" aria-label="Chưa đọc" />}
                       <div className="min-w-0">
                         <div className="text-sm font-medium">{n.title}</div>
                         <div className="text-xs text-on-surface-variant mt-0.5 whitespace-pre-line">{n.body}</div>
