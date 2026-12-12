@@ -38,10 +38,10 @@ export function SidebarNav() {
 export function Breadcrumb() {
   const active = findNavItem(usePathname());
   return (
-    <div className="flex items-center gap-2 text-sm text-on-surface-variant font-medium">
+    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-on-surface-variant font-medium">
       <span>Workspace</span>
       <span className="text-outline">/</span>
-      <span className="text-on-surface">{active?.label ?? "Tổng quan"}</span>
-    </div>
+      <span className="text-on-surface" aria-current="page">{active?.label ?? "Tổng quan"}</span>
+    </nav>
   );
 }

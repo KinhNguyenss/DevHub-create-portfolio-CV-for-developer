@@ -25,10 +25,10 @@ export function UserBadge() {
         </div>
       )}
       <div className="flex-1 overflow-hidden">
-        <div className="text-sm font-medium text-on-surface truncate">{user.fullName}</div>
+        <div className="text-sm font-medium text-on-surface truncate" title={user.fullName}>{user.fullName}</div>
         <div className="text-xs text-on-surface-variant truncate">{user.githubLogin ? `@${user.githubLogin}` : user.email}</div>
       </div>
-      <button type="button" onClick={onLogout} title="Đăng xuất" aria-label="Đăng xuất" className="text-on-surface-variant hover:text-error text-lg px-1">
+      <button type="button" onClick={onLogout} title="Đăng xuất" aria-label="Đăng xuất" className="text-on-surface-variant hover:text-error text-lg px-1 rounded focus-visible:outline-2 focus-visible:outline-primary">
         ⎋
       </button>
     </div>

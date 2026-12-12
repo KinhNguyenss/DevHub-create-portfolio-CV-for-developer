@@ -8,6 +8,7 @@ import { siteUrl } from "@/lib/site";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
+  const lastModified = new Date();
   const pages: Array<{ path: string; priority: number }> = [
     { path: "/", priority: 1 },
     { path: "/register", priority: 0.8 },
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   return pages.map(({ path, priority }) => ({
     url: `${base}${path === "/" ? "" : path}`,
+    lastModified,
     changeFrequency: "monthly",
     priority,
   }));

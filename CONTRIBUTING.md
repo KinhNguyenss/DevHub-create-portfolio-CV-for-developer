@@ -37,6 +37,8 @@ Hai bộ e2e xóa và seed lại dữ liệu. Chỉ trỏ chúng vào database d
   git config core.hooksPath .githooks
   ```
 
+  Hook chạy `node devhub/scripts/scan-secrets.mjs`, nên máy cần cài Node (phiên bản theo `.nvmrc`). Nếu cài thêm [gitleaks](https://github.com/gitleaks/gitleaks), hook sẽ quét bằng gitleaks trước.
+
 - Key chỉ nằm trong `devhub/.env` (đã gitignore) và trong biến môi trường của Render/Vercel/GitHub Actions. Không đưa key vào code, log, issue, ảnh chụp hay mô tả PR.
 - Không đặt key server sau tiền tố `NEXT_PUBLIC_`: biến có tiền tố này bị đóng gói vào bundle trình duyệt.
 - Biến môi trường mới: thêm tên (không có giá trị thật) vào `devhub/.env.example`, `render.yaml` và README.

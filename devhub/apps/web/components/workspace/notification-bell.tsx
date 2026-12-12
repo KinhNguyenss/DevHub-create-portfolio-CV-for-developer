@@ -71,13 +71,14 @@ export function NotificationBell() {
         type="button"
         onClick={toggle}
         aria-expanded={open}
+        aria-haspopup="true"
         aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}
         className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container text-lg"
       >
         <span aria-hidden="true">🔔</span>
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-bold flex items-center justify-center">
-            {unread > 9 ? "9+" : unread}
+            {unread > 99 ? "99+" : unread}
           </span>
         )}
       </button>
@@ -91,7 +92,7 @@ export function NotificationBell() {
               </button>
             )}
           </div>
-          <ul className="max-h-[60vh] overflow-y-auto divide-y divide-surface-container">
+          <ul aria-label="Danh sách thông báo" className="max-h-[60vh] overflow-y-auto divide-y divide-surface-container">
             {!data ? (
               <li className="px-4 py-6 text-sm text-on-surface-variant">Đang tải…</li>
             ) : data.items.length === 0 ? (
@@ -101,7 +102,7 @@ export function NotificationBell() {
                 <li key={n.id}>
                   <button type="button" onClick={() => openItem(n)} className={`w-full text-left px-4 py-3 hover:bg-surface-container ${n.readAt ? "opacity-70" : ""}`}>
                     <div className="flex items-start gap-2">
-                      {!n.readAt && <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" aria-label="Chưa đọc" />}
+                      {!n.readAt && <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" role="img" aria-label="Chưa đọc" />}
                       <div className="min-w-0">
                         <div className="text-sm font-medium">{n.title}</div>
                         <div className="text-xs text-on-surface-variant mt-0.5 whitespace-pre-line">{n.body}</div>

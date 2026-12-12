@@ -28,6 +28,13 @@ export const metadata: Metadata = {
     title: "DevHub — Nền tảng Portfolio & CV cho Lập trình viên",
     description: "Xây dựng Portfolio giúp bạn luôn nổi bật.",
     type: "website",
+    locale: "vi_VN",
+    siteName: "DevHub",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DevHub — Nền tảng Portfolio & CV cho Lập trình viên",
+    description: "Xây dựng Portfolio giúp bạn luôn nổi bật.",
   },
 };
 

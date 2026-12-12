@@ -75,7 +75,13 @@ export function SharePanel({ target, note }: { target: Target; note?: string }) 
 
   async function copy() {
     if (!url) return;
-    await navigator.clipboard.writeText(url).catch(() => undefined);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      setError("Không sao chép được. Hãy chọn và chép link thủ công.");
+      return;
+    }
+    setError(null);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   }
