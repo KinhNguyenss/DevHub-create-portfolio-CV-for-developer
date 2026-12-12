@@ -2,6 +2,32 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi giai đoạn là một pull request vào `main`.
 
+## [Chưa phát hành]
+
+### Thêm
+- `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, bản tiếng Việt).
+- README: hướng dẫn dùng thử nhanh, cấu trúc thư mục đầy đủ, tóm tắt kết quả kiểm thử. Báo cáo kiểm thử thêm mục kiểm thử thủ công từng tính năng.
+
+### Sửa
+- Mục mới trong portfolio (dự án, kinh nghiệm…) không còn tự thu gọn khi đang gõ tên, trước đây chỉ lưu được ký tự đầu.
+- Bấm "Tải PDF" khi CV đang tự lưu không còn làm giao diện quay về bản cũ (PDF thiếu nội dung, có thể ghi đè dữ liệu). Đồng bộ từ portfolio dừng lại nếu lưu thất bại.
+- Nhật ký kiểm duyệt ghi email người dùng khi khóa/mở khóa, bỏ chữ lặp.
+
+## [1.1.0] — 2026-12-12
+
+Hoàn tất 35/35 yêu cầu chức năng trong SRS.
+
+### Thêm
+- Đăng nhập bằng Google (FR-AUTH-04), theo chuẩn OpenID Connect. Chỉ bật khi đặt đủ `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`; trang đăng nhập hỏi `GET /auth/providers` để biết có hiện nút hay không. Tài khoản khớp theo Google id rồi theo email đã xác thực; khi liên kết vào tài khoản chưa xác thực, mật khẩu cũ bị vô hiệu. Không lưu access token của Google. Thêm cột `users.google_id` (migration bổ sung).
+- Quản lý mẫu giao diện cho admin (FR-TPL-02): tab "Mẫu giao diện" trong trang Quản trị để đổi tên, mô tả, nhóm lọc, thứ tự và ẩn/hiện mẫu, có ghi nhật ký. Mẫu bị ẩn không chọn được cho portfolio mới, portfolio đang dùng vẫn hiển thị. Thêm `GET /templates`, `GET/PATCH /admin/templates` và 2 migration chỉ bổ sung.
+- Kiểm thử trình duyệt cho thư viện mẫu và bộ lọc (FR-TPL-01).
+- Nhập dữ liệu từ CV cũ hoặc LinkedIn (FR-INT-02): dán chữ hoặc chọn tệp `.txt`/`.md`, hệ thống nhận diện các mục (tiếng Việt và tiếng Anh) bằng bộ phân tích tất định, không dùng AI. Người dùng chọn mục muốn áp dụng; chỉ ô trống được điền, mục trùng không thêm lại.
+- `robots.txt` (chặn khu vực đăng nhập, onboarding, API) và `sitemap.xml` (chỉ các trang công khai cố định, không liệt kê portfolio của người dùng); `metadataBase` cho Open Graph; biến `SITE_URL` tùy chọn.
+- Tiêu đề tab riêng cho trang Đăng ký và Quên mật khẩu.
+
+### Bảo mật
+- Ghim `minimatch` 11.0.12 bên trong `@nestjs/cli` (Dependabot alert #1).
+
 ## [1.0.0] — 2026-12-12
 
 Bản phát hành đầu tiên: đủ luồng chính (đăng ký → GitHub → portfolio → xuất bản → CV), chạy production trên Vercel + Render + Neon.
@@ -73,4 +99,5 @@ Bản phát hành đầu tiên: đủ luồng chính (đăng ký → GitHub → 
 - Monorepo Turborepo, kiểm tra biến môi trường, baseline bảo mật, CI, deploy Vercel/Render có duyệt.
 - Bỏ gói Premium và thanh toán: DevHub miễn phí hoàn toàn (05/12/2026).
 
+[1.1.0]: https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/releases/tag/v1.1.0
 [1.0.0]: https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/releases/tag/v1.0.0

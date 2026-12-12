@@ -18,6 +18,7 @@
 | Method | Đường dẫn | Quyền | Mô tả |
 |---|---|---|---|
 | GET | `/health` | Công khai | `{ status: 'ok' }`, không truy vấn DB |
+| GET | `/templates` | Công khai | Các mẫu giao diện đang hiển thị, theo thứ tự admin đặt (FR-TPL-01) |
 
 ## Xác thực (`auth`)
 
@@ -35,6 +36,9 @@
 | POST | `/auth/github/link-ticket` | Người dùng | Vé ngắn hạn để liên kết GitHub vào tài khoản đang đăng nhập |
 | GET | `/auth/github` | Công khai | Chuyển hướng sang GitHub OAuth (có `state`) |
 | GET | `/auth/github/callback` | Công khai | Callback OAuth; đăng nhập, tạo tài khoản hoặc liên kết |
+| GET | `/auth/providers` | Công khai | `{ github, google }`: các cách đăng nhập đang bật |
+| GET | `/auth/google` | Công khai | Chuyển hướng sang Google (OpenID Connect, có `state`). Chưa cấu hình thì về `/login?error=google_disabled` |
+| GET | `/auth/google/callback` | Công khai | Callback Google; đăng nhập, tạo tài khoản hoặc liên kết theo email đã xác thực |
 
 ## GitHub
 
@@ -58,11 +62,13 @@
 | GET | `/portfolios` | Người dùng | Danh sách portfolio |
 | POST | `/portfolios` | Người dùng | Tạo mới, điền sẵn từ GitHub (tối đa `MAX_PORTFOLIOS_PER_USER`) |
 | GET | `/portfolios/slug-check?slug=` | Người dùng | Kiểm tra slug còn trống, gợi ý slug khác |
+| POST | `/portfolios/import/preview` | Người dùng | Phân tích nội dung CV cũ / LinkedIn (`{ text }`, 20–20.000 ký tự) thành bản nháp theo mục. Không lưu gì, không dùng AI |
 | GET | `/portfolios/:id` | Người dùng | Chi tiết, gồm 7 mục nội dung và `hiddenReason` |
 | PATCH | `/portfolios/:id` | Người dùng | Đổi tên, slug, giao diện (kèm `updatedAt`, lệch thì 409) |
 | DELETE | `/portfolios/:id` | Người dùng | Xóa portfolio |
 | POST | `/portfolios/:id/duplicate` | Người dùng | Nhân bản |
 | PUT | `/portfolios/:id/sections/:type` | Người dùng | Lưu một mục (khóa lạc quan theo `updatedAt`) |
+| POST | `/portfolios/:id/import` | Người dùng | Áp dụng các mục đã chọn (`{ text, sections }`): chỉ điền ô trống, thêm mục mới, không ghi đè |
 | PUT | `/portfolios/:id/order` | Người dùng | Sắp xếp lại các mục |
 | POST | `/portfolios/:id/publish` | Người dùng | Tạo snapshot, công khai, revalidate. Bị ẩn thì 409 |
 | PATCH | `/portfolios/:id/visibility` | Người dùng | Bật hoặc tắt công khai |
@@ -114,3 +120,5 @@
 | POST | `/admin/portfolios/:id/hide` | Admin | Body `{ reason }` (5–500 ký tự); thông báo cho chủ sở hữu |
 | POST | `/admin/portfolios/:id/restore` | Admin | Bỏ ẩn; portfolio về trạng thái riêng tư cho tới khi chủ bật lại |
 | GET | `/admin/log?page=` | Admin | Nhật ký kiểm duyệt |
+| GET | `/admin/templates` | Admin | Toàn bộ mẫu giao diện, gồm cả mẫu đang ẩn (FR-TPL-02) |
+| PATCH | `/admin/templates/:key` | Admin | Sửa tên, mô tả, nhóm, thứ tự; ẩn hoặc hiện mẫu. Không ẩn được mẫu mặc định. Ghi nhật ký `update_template` |
