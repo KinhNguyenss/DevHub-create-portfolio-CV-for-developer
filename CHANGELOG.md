@@ -6,6 +6,7 @@
 
 ### Thêm
 - `robots.txt` (chặn khu vực đăng nhập, onboarding, API) và `sitemap.xml` (chỉ các trang công khai cố định, không liệt kê portfolio của người dùng); `metadataBase` cho Open Graph; biến `SITE_URL` tùy chọn.
+- Tiêu đề tab riêng cho trang Đăng ký và Quên mật khẩu.
 
 ### Bảo mật
 - Ghim `minimatch` 11.0.12 bên trong `@nestjs/cli` (Dependabot alert #1).
