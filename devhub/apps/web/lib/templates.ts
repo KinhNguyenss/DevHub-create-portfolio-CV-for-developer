@@ -1,18 +1,21 @@
-// Single source of truth for the portfolio templates shown on the landing page,
-// in onboarding step 4 and in /workspace/templates. Every template is free:
-// the Premium tier was dropped on 2026-12-05 (see implementation_plan_v2 §4).
+import {
+  DEFAULT_TEMPLATE_KEY,
+  DEFAULT_TEMPLATES,
+  TEMPLATE_CATEGORIES,
+  type PortfolioTemplateKey,
+  type TemplateCategory,
+  type TemplateDto,
+} from "@devhub/shared-types";
+import { apiRequest } from "./api";
 
-export const TEMPLATE_CATEGORIES = [
-  "Tối giản",
-  "Chuyên nghiệp",
-  "Hiện đại",
-  "Sáng tạo",
-  "Developer",
-] as const;
+// The template catalogue (FR-TPL-01). Admins edit names, taglines, categories,
+// order and visibility (FR-TPL-02); the layouts themselves are code. The
+// built-in list is used for the first paint and whenever the API is unreachable.
+// Every template is free: the Premium tier was dropped on 2026-12-05.
 
-export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
+export { TEMPLATE_CATEGORIES, type TemplateCategory };
 
-export type TemplateId = "terminal" | "dev-dark" | "swiss" | "bento";
+export type TemplateId = PortfolioTemplateKey;
 
 export interface PortfolioTemplate {
   id: TemplateId;
@@ -21,35 +24,31 @@ export interface PortfolioTemplate {
   categories: readonly TemplateCategory[];
 }
 
-export const TEMPLATES: readonly PortfolioTemplate[] = [
-  {
-    id: "dev-dark",
-    name: "Developer Dark",
-    tagline: "Bố cục rõ ràng, tối ưu cho cả Portfolio và CV.",
-    categories: ["Chuyên nghiệp", "Hiện đại", "Developer"],
-  },
-  {
-    id: "terminal",
-    name: "Classic Terminal",
-    tagline: "Dành cho người yêu dòng lệnh.",
-    categories: ["Developer", "Sáng tạo"],
-  },
-  {
-    id: "swiss",
-    name: "Swiss Clean",
-    tagline: "Tối giản, chữ đen trên nền trắng, dễ đọc khi in.",
-    categories: ["Tối giản", "Chuyên nghiệp"],
-  },
-  {
-    id: "bento",
-    name: "Bento Grid",
-    tagline: "Các khối thông tin dạng lưới, nổi bật dự án.",
-    categories: ["Hiện đại", "Sáng tạo"],
-  },
-];
+export const toTemplate = (t: Pick<TemplateDto, "key" | "name" | "tagline" | "categories">): PortfolioTemplate => ({ id: t.key, name: t.name, tagline: t.tagline, categories: t.categories });
 
-export const DEFAULT_TEMPLATE_ID: TemplateId = "dev-dark";
+export const TEMPLATES: readonly PortfolioTemplate[] = DEFAULT_TEMPLATES.map(toTemplate);
 
-export function findTemplate(id: string): PortfolioTemplate {
-  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+export const DEFAULT_TEMPLATE_ID: TemplateId = DEFAULT_TEMPLATE_KEY;
+
+export function findTemplate(id: string, list: readonly PortfolioTemplate[] = TEMPLATES): PortfolioTemplate {
+  return list.find((t) => t.id === id) ?? TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+}
+
+let cache: Promise<PortfolioTemplate[]> | null = null;
+
+/** Active templates from the API, in the admin's order. Cached for the page's lifetime. */
+export function fetchTemplates(): Promise<PortfolioTemplate[]> {
+  cache ??= apiRequest<TemplateDto[]>("/templates").then(
+    (rows) => (rows.length ? rows.map(toTemplate) : [...TEMPLATES]),
+    () => {
+      cache = null;
+      return [...TEMPLATES];
+    },
+  );
+  return cache;
+}
+
+/** Drops the cached catalogue, e.g. after an admin edits it. */
+export function invalidateTemplates(): void {
+  cache = null;
 }

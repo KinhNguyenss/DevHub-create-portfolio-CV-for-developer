@@ -18,6 +18,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
 import { AccountModule } from './account/account.module.js';
 import { NotificationModule } from './notification/notification.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { TemplateModule } from './template/template.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { AdminModule } from './admin/admin.module.js';
     GithubModule,
     AiModule,
     PortfolioModule,
+    TemplateModule,
     CvModule,
     ShareModule,
     UploadModule,

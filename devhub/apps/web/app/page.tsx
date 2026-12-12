@@ -1,8 +1,27 @@
 import Link from "next/link";
 import { TemplatePreview } from "@/components/template-preview";
-import { TEMPLATES } from "@/lib/templates";
+import type { TemplateDto } from "@devhub/shared-types";
+import { TEMPLATES, toTemplate, type PortfolioTemplate } from "@/lib/templates";
 
-export default function Home() {
+// The template section follows the admin-managed catalogue (FR-TPL-02).
+export const revalidate = 300;
+
+const apiUrl = process.env.API_INTERNAL_URL ?? "http://localhost:4000";
+
+async function activeTemplates(): Promise<readonly PortfolioTemplate[]> {
+  try {
+    const res = await fetch(`${apiUrl}/templates`, { next: { revalidate }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) return TEMPLATES;
+    const rows = (await res.json()) as TemplateDto[];
+    return rows.length ? rows.map(toTemplate) : TEMPLATES;
+  } catch {
+    // API asleep or unreachable (e.g. during the build): show the built-in catalogue.
+    return TEMPLATES;
+  }
+}
+
+export default async function Home() {
+  const templates = await activeTemplates();
   return (
     <div className="flex flex-col min-h-screen bg-background text-on-surface">
       {/* ─── Navbar ─── */}
@@ -352,11 +371,11 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
               <span className="font-mono text-xs text-primary uppercase font-semibold tracking-wider">Mẫu giao diện</span>
-              <h2 className="text-4xl font-semibold tracking-tight text-on-surface">{TEMPLATES.length} phong cách cho mọi lập trình viên.</h2>
+              <h2 className="text-4xl font-semibold tracking-tight text-on-surface">{templates.length} phong cách cho mọi lập trình viên.</h2>
               <p className="text-sm text-on-surface-variant">Đổi mẫu bất cứ lúc nào, nội dung của bạn được giữ nguyên.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {TEMPLATES.map((t) => (
+              {templates.map((t) => (
                 <div key={t.id} className="rounded-2xl bg-surface-container overflow-hidden shadow-md">
                   <div className="relative aspect-[4/3] bg-surface-container-lowest overflow-hidden">
                     <TemplatePreview id={t.id} />

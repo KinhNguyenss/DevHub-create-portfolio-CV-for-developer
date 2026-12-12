@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useMemo, useState } from "react";
-import { normalizeSlug, PORTFOLIO_TEMPLATES, type PortfolioDto, type PortfolioSectionDto, type SectionType, type ThemeConfig } from "@devhub/shared-types";
+import { normalizeSlug, type PortfolioDto, type PortfolioSectionDto, type SectionType, type ThemeConfig } from "@devhub/shared-types";
 import { Button, Notice, TextInput } from "@/components/portfolio/fields";
 import { SectionEditor } from "@/components/portfolio/section-editors";
 import { SharePanel } from "@/components/share-panel";
@@ -11,6 +11,7 @@ import { DraftPreview } from "@/components/portfolio/draft-preview";
 import { ApiError, errorMessage } from "@/lib/api";
 import { portfolioApi, publicUrl, SECTION_LABELS, STATUS_LABELS } from "@/lib/portfolio";
 import { findTemplate } from "@/lib/templates";
+import { useTemplates } from "@/lib/use-templates";
 import { useSectionAutosave, useUnsavedWarning, type SaveState } from "@/lib/use-autosave";
 
 const SAVE_LABEL: Record<SaveState, string> = {
@@ -220,6 +221,9 @@ function Settings({ portfolio: p, onChange, onNotice }: { portfolio: PortfolioDt
   const [title, setTitle] = useState(p.title);
   const [slug, setSlug] = useState(p.slug);
   const [accent, setAccent] = useState(p.theme.accent);
+  // Active templates, plus the current one even if an admin has since hidden it.
+  const templates = useTemplates();
+  const templateOptions = templates.some((t) => t.id === p.theme.template) ? templates : [...templates, findTemplate(p.theme.template)];
   const [checked, setChecked] = useState<{ slug: string; ok: boolean; text: string; suggestion?: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const normalized = useMemo(() => normalizeSlug(slug), [slug]);
@@ -284,8 +288,8 @@ function Settings({ portfolio: p, onChange, onNotice }: { portfolio: PortfolioDt
         <label className="space-y-1.5 text-xs text-on-surface-variant">
           <span className="block">Mẫu giao diện</span>
           <select value={p.theme.template} disabled={saving} onChange={(e) => void save({ theme: { template: e.target.value as ThemeConfig["template"] } }, "Đã đổi mẫu.")} className="rounded-lg bg-surface-container-lowest border border-surface-container-high px-3 py-2 text-sm text-on-surface">
-            {PORTFOLIO_TEMPLATES.map((t) => (
-              <option key={t} value={t}>{findTemplate(t).name}</option>
+            {templateOptions.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </select>
         </label>

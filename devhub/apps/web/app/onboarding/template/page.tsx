@@ -5,9 +5,11 @@ import { WizardHeader } from "@/components/onboarding/wizard-header";
 import { TemplateGallery } from "@/components/template-gallery";
 import { useOnboardingDraft } from "@/lib/onboarding-draft";
 import { findTemplate } from "@/lib/templates";
+import { useTemplates } from "@/lib/use-templates";
 
 export default function OnboardingTemplatePage() {
   const [draft] = useOnboardingDraft();
+  const templates = useTemplates();
 
   return (
     <div className="bg-surface text-on-surface min-h-screen flex flex-col selection:bg-primary selection:text-on-primary">
@@ -26,7 +28,7 @@ export default function OnboardingTemplatePage() {
           <Link href="/onboarding/profile" className="text-sm font-medium text-on-surface-variant hover:text-on-surface">← Quay lại</Link>
           <div className="hidden md:flex items-center gap-2 border-l border-surface-variant pl-6">
             <span className="text-xs text-outline">Giao diện đã chọn:</span>
-            <span className="text-sm font-semibold text-primary">{findTemplate(draft.templateId).name}</span>
+            <span className="text-sm font-semibold text-primary">{findTemplate(draft.templateId, templates).name}</span>
           </div>
         </div>
         <Link href="/workspace/overview" className="px-8 py-3 rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-bold text-sm shadow-[0_0_24px_rgba(99,102,241,0.4)] transition-all flex items-center gap-2">

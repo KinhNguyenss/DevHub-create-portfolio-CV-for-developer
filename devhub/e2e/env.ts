@@ -6,6 +6,7 @@ export const WEB_PORT = 3000;
 export const WEB_URL = `http://localhost:${WEB_PORT}`;
 export const EMAIL_DOMAIN = 'e2e-browser.devhub.test';
 export const USER = { name: 'Phạm Minh E2E', email: `dev@${EMAIL_DOMAIN}`, password: 'e2e-password-123' };
+export const ADMIN = { name: 'Quản Trị E2E', email: `admin@${EMAIL_DOMAIN}`, password: 'e2e-admin-password-123' };
 
 export function e2eEnv(): Record<string, string> {
   const db = process.env.E2E_DATABASE_URL;
