@@ -369,7 +369,7 @@ function Log() {
               <div>
                 <span className="font-medium">{ACTION_LABELS[r.action]}</span>{" "}
                 <span className="text-on-surface-variant">
-                  {r.targetType === "portfolio" ? `/${r.targetLabel ?? r.targetId}` : r.targetType === "template" ? `mẫu ${r.targetLabel ?? r.targetId}` : `tài khoản ${r.targetId.slice(0, 8)}…`}
+                  {r.targetType === "portfolio" ? `/${r.targetLabel ?? r.targetId}` : r.targetType === "template" ? (r.targetLabel ?? r.targetId) : (r.targetLabel ?? `${r.targetId.slice(0, 8)}…`)}
                 </span>
               </div>
               {r.reason && <div className="text-xs text-on-surface-variant mt-0.5">{r.targetType === "template" ? r.reason : `Lý do: ${r.reason}`}</div>}

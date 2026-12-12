@@ -43,6 +43,15 @@ test('portfolio: prefilled from GitHub, AI draft (mock), publish', async () => {
   await expect(page.getByLabel('Giới thiệu bản thân')).not.toHaveValue('');
   await expect(page.getByText('Đã lưu mọi thay đổi')).toBeVisible();
 
+  // A new item stays open while its title is typed (it used to collapse after the first key).
+  const projects = page.getByRole('region', { name: 'Dự án' });
+  await projects.getByRole('button', { name: '+ Thêm dự án' }).click();
+  const added = projects.locator('details').last();
+  await added.getByLabel('Tên dự án *').pressSequentially('Blog cá nhân');
+  await expect(added).toHaveJSProperty('open', true);
+  await added.getByLabel('Công nghệ').fill('Astro');
+  await expect(added.locator('summary')).toContainText('Blog cá nhân');
+
   // FR-PF-07: preview the saved draft on desktop and phone widths.
   await page.getByRole('button', { name: 'Xem trước' }).click();
   const preview = page.getByTestId('draft-preview');
@@ -51,6 +60,19 @@ test('portfolio: prefilled from GitHub, AI draft (mock), publish', async () => {
   await expect.poll(async () => (await preview.boundingBox())?.width).toBeLessThanOrEqual(390);
   await page.keyboard.press('Escape');
   await expect(preview).toBeHidden();
+
+  // FR-INT-02: import from an old CV. Only selected sections, existing data kept.
+  await page.getByRole('button', { name: 'Nhập từ CV / LinkedIn' }).click();
+  await page.getByLabel('Nội dung CV').fill(
+    ['Người Khác', 'Backend Developer', '', 'Kinh nghiệm', 'Công ty ABC - Backend Developer', '03/2021 - Hiện tại', '- Xây dựng API', '', 'Kỹ năng', 'Kubernetes, Terraform'].join('\n'),
+  );
+  await page.getByRole('button', { name: 'Phân tích' }).click();
+  const importDialog = page.getByRole('dialog', { name: 'Nhập từ CV cũ hoặc LinkedIn' });
+  await importDialog.getByRole('checkbox', { name: /Giới thiệu/ }).uncheck();
+  await importDialog.getByRole('button', { name: 'Áp dụng 2 mục' }).click();
+  await expect(page.getByText('Đã nhập dữ liệu từ CV')).toBeVisible();
+  await expect(page.getByText('Kubernetes').first()).toBeVisible();
+  await expect(page.getByLabel('Họ tên *')).toHaveValue(USER.name);
 
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText(/Đã xuất bản · Công khai/)).toBeVisible();
@@ -84,6 +106,19 @@ test('CV: created from the portfolio, with ATS hints', async () => {
   await expect(page).toHaveURL(/\/workspace\/cv\/[0-9a-f-]{36}$/);
   await expect(page.getByText(/Gợi ý ATS · \d+%/)).toBeVisible();
   await expect(page.getByText('task-api').first()).toBeVisible();
+
+  // PDF export while an auto-save is running must not roll the editor back to the older copy.
+  await page.evaluate(() => {
+    window.print = () => undefined;
+  });
+  await page.getByRole('button', { name: 'Docker', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm 1 vào kỹ năng' }).click();
+  await page.waitForTimeout(2050); // the 2 s debounce has just fired
+  await page.getByRole('button', { name: '⬇ Tải PDF' }).click();
+  await expect(page.getByText(/Xuất PDF lần cuối: \d/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Kỹ năng' }).getByRole('button', { name: 'Xóa Docker' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Kỹ năng' }).getByRole('button', { name: 'Xóa Docker' })).toBeVisible();
 });
 
 test('account: export data, then delete the account', async () => {

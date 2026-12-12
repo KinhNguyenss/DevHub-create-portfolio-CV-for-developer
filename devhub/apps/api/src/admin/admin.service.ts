@@ -198,7 +198,7 @@ export class AdminService {
   /** Locks (or unlocks) a user: no sign-in, sessions revoked, public pages go 404. */
   async setLocked(adminId: string, id: string, locked: boolean, reason?: string): Promise<AdminUserRow> {
     if (id === adminId) throw new BadRequestException(ADMIN_MSG.self);
-    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, status: true, deletedAt: true } });
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true, email: true, role: true, status: true, deletedAt: true } });
     if (!user) throw new NotFoundException(ADMIN_MSG.userNotFound);
     if (user.deletedAt || user.status === 'deleted') throw new BadRequestException(ADMIN_MSG.deleted);
     if (user.role === 'admin') throw new BadRequestException(ADMIN_MSG.otherAdmin);
@@ -207,7 +207,7 @@ export class AdminService {
     if (locked !== isLocked) {
       await this.prisma.$transaction([
         this.prisma.user.update({ where: { id }, data: { status: locked ? 'locked' : 'active' } }),
-        this.prisma.moderationLog.create({ data: { adminId, action: locked ? 'lock_user' : 'unlock_user', targetType: 'user', targetId: id, reason: reason ?? null } }),
+        this.prisma.moderationLog.create({ data: { adminId, action: locked ? 'lock_user' : 'unlock_user', targetType: 'user', targetId: id, targetLabel: user.email, reason: reason ?? null } }),
       ]);
       if (locked) await this.tokens.revokeAllForUser(id);
       const slugs = await this.prisma.portfolio.findMany({ where: { userId: id, isPublic: true, status: 'published' }, select: { slug: true } });
