@@ -92,7 +92,7 @@ export function NotificationBell() {
               </button>
             )}
           </div>
-          <ul className="max-h-[60vh] overflow-y-auto divide-y divide-surface-container">
+          <ul aria-label="Danh sách thông báo" className="max-h-[60vh] overflow-y-auto divide-y divide-surface-container">
             {!data ? (
               <li className="px-4 py-6 text-sm text-on-surface-variant">Đang tải…</li>
             ) : data.items.length === 0 ? (
