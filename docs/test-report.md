@@ -6,8 +6,8 @@ Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34, #35 · Môi trư�
 
 | Tầng | Công cụ | Số ca | Kết quả | Lệnh chạy |
 |---|---|---|---|---|
-| Unit (API) | Vitest 5 | 241 (22 file) | 241 đạt | `npm test -w @devhub/api` |
-| Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 27 | 27 đạt | `npm run test:e2e -w @devhub/api` |
+| Unit (API) | Vitest 5 | 250 (23 file) | 250 đạt | `npm test -w @devhub/api` |
+| Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 28 | 28 đạt | `npm run test:e2e -w @devhub/api` |
 | E2E trình duyệt | Playwright | 7 (5 bước luồng chính + 2 SEO) | 7 đạt | `npm run test:browser -w @devhub/e2e` |
 | Đánh giá chất lượng AI | Vitest harness | bộ eval + red-team | xem [ai-eval-report.md](ai-eval-report.md), [ai-redteam-report.md](ai-redteam-report.md) | `npm run ai:eval`, `npm run ai:redteam` |
 | Tĩnh | `tsc`, oxlint, ESLint | toàn bộ workspace | 0 lỗi, 0 cảnh báo | `npx turbo run typecheck lint` |
@@ -118,7 +118,7 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-PUB-04 | Link rút gọn / QR | Xong | IT-SH-01, unit share |
 | FR-PUB-05 | Thống kê lượt xem | Xong | IT-PRV-01, E2E-03, unit analytics |
 | FR-INT-01 | Liên kết GitHub, gợi ý dự án/kỹ năng | Xong | IT-GH-01..03, unit github.service, readme |
-| FR-INT-02 | Nhập từ LinkedIn/CV cũ | Chưa làm | — |
+| FR-INT-02 | Nhập từ LinkedIn/CV cũ | Xong | `resume-import.spec.ts` (CV tiếng Việt, bản xuất PDF của LinkedIn, gộp không ghi đè); e2e API `imports an old CV`; e2e trình duyệt bước portfolio |
 | FR-INT-03 | Liên kết mạng xã hội | Xong | unit portfolio, cv (khối liên hệ) |
 | FR-BIL-01..03 | Bảng giá, thanh toán, hóa đơn | Loại bỏ (miễn phí) | — |
 | FR-NOTI-01 | Email chào mừng | Xong | IT-ADM-01 |
@@ -127,7 +127,7 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-ADM-02 | Kiểm duyệt nội dung | Xong | IT-ADM-02 |
 | FR-ADM-03 | Báo cáo tổng quan | Xong | IT-ADM-02 |
 
-**Tổng hợp (35 FR trong phạm vi):** 32 Xong, 1 Một phần (FR-AUTH-04), 2 Chưa làm (FR-TPL-02, FR-INT-02).
+**Tổng hợp (35 FR trong phạm vi):** 33 Xong, 1 Một phần (FR-AUTH-04), 1 Chưa làm (FR-TPL-02).
 
 ## 6. Yêu cầu phi chức năng được kiểm thử
 

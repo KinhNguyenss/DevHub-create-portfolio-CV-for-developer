@@ -8,3 +8,4 @@ export * from './cv.js';
 export * from './share.js';
 export * from './privacy.js';
 export * from './admin.js';
+export * from './resume-import.js';

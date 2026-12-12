@@ -4,15 +4,20 @@ import { Prisma, type Portfolio, type PortfolioSection } from '@prisma/client';
 import {
   type createPortfolioSchema,
   emptySectionContent,
+  mergeImported,
   normalizeSlug,
+  parseResume,
   SECTION_SCHEMAS,
   SECTION_TYPES,
   slugSchema,
   themeConfigSchema,
+  type ImportSection,
   type PortfolioDto,
   type PortfolioSectionDto,
   type PortfolioSummaryDto,
   type PublicPortfolio,
+  type ResumeImportApplyRequest,
+  type ResumeImportDraft,
   type SectionContent,
   type SectionType,
   type SlugCheck,
@@ -307,6 +312,28 @@ export class PortfolioService {
     if (count === 0) throw new ConflictException(MSG.stale);
     const fresh = await this.prisma.portfolioSection.findUniqueOrThrow({ where: { id: section.id } });
     return { type, content: readContent(type, fresh.contentJson), orderIndex: fresh.orderIndex, updatedAt: fresh.updatedAt.toISOString() } as PortfolioSectionDto;
+  }
+
+  // ---------- import from an old CV / LinkedIn (FR-INT-02) ----------
+
+  /** Parses pasted text into a draft. Nothing is stored. */
+  previewImport(text: string): ResumeImportDraft {
+    return parseResume(text);
+  }
+
+  /** Applies the chosen sections of the draft without overwriting what the user already typed. */
+  async importResume(userId: string, id: string, req: ResumeImportApplyRequest): Promise<PortfolioDto> {
+    const p = await this.owned(userId, id);
+    const draft = parseResume(req.text);
+    const updates = req.sections.flatMap((type: ImportSection) => {
+      const section = p.sections.find((s) => s.type === type);
+      if (!section) return [];
+      const merged = mergeImported(type, readContent(type, section.contentJson), draft[type]);
+      return [this.prisma.portfolioSection.update({ where: { id: section.id }, data: { contentJson: merged as Prisma.InputJsonValue } })];
+    });
+    await this.prisma.$transaction(updates);
+    this.logger.log(`imported ${req.sections.join(',')} into portfolio ${p.id}`);
+    return this.get(userId, id);
   }
 
   /** FR-PF-04: drag-and-drop order. */

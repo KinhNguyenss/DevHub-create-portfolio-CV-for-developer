@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Nhập dữ liệu từ CV cũ hoặc LinkedIn (FR-INT-02): dán chữ hoặc chọn tệp `.txt`/`.md`, hệ thống nhận diện các mục (tiếng Việt và tiếng Anh) bằng bộ phân tích tất định, không dùng AI. Người dùng chọn mục muốn áp dụng; chỉ ô trống được điền, mục trùng không thêm lại.
 - `robots.txt` (chặn khu vực đăng nhập, onboarding, API) và `sitemap.xml` (chỉ các trang công khai cố định, không liệt kê portfolio của người dùng); `metadataBase` cho Open Graph; biến `SITE_URL` tùy chọn.
 - Tiêu đề tab riêng cho trang Đăng ký và Quên mật khẩu.
 

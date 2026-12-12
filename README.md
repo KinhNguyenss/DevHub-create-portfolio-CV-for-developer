@@ -140,7 +140,7 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 
 ## Giới hạn đã biết
 
-- Ngoài phạm vi bản nộp: đăng nhập Google (FR-AUTH-04, đã có GitHub), quản lý mẫu cho admin (FR-TPL-02), nhập dữ liệu từ LinkedIn/CV cũ (FR-INT-02). Chi tiết ở `docs/test-report.md` mục 5.
+- Ngoài phạm vi bản nộp: đăng nhập Google (FR-AUTH-04, đã có GitHub), quản lý mẫu cho admin (FR-TPL-02). Chi tiết ở `docs/test-report.md` mục 5.
 - Gói miễn phí của Render ngủ sau 15 phút không có request, nên lần gọi đầu có thể chậm khoảng 30–60 giây. Dùng UptimeRobot ping `/health` để giữ API thức.
 - Xuất PDF dùng hộp thoại in của trình duyệt (`window.print()`), nên kết quả hiển thị đúng nhất trên Chrome và Edge.
 - Access token còn hiệu lực tối đa 15 phút sau khi tài khoản bị khóa hoặc xóa; refresh token bị thu hồi ngay (xem mục 4 của báo cáo bảo mật).

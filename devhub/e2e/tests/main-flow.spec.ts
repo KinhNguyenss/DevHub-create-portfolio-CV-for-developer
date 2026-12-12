@@ -52,6 +52,19 @@ test('portfolio: prefilled from GitHub, AI draft (mock), publish', async () => {
   await page.keyboard.press('Escape');
   await expect(preview).toBeHidden();
 
+  // FR-INT-02: import from an old CV. Only selected sections, existing data kept.
+  await page.getByRole('button', { name: 'Nhập từ CV / LinkedIn' }).click();
+  await page.getByLabel('Nội dung CV').fill(
+    ['Người Khác', 'Backend Developer', '', 'Kinh nghiệm', 'Công ty ABC - Backend Developer', '03/2021 - Hiện tại', '- Xây dựng API', '', 'Kỹ năng', 'Kubernetes, Terraform'].join('\n'),
+  );
+  await page.getByRole('button', { name: 'Phân tích' }).click();
+  const importDialog = page.getByRole('dialog', { name: 'Nhập từ CV cũ hoặc LinkedIn' });
+  await importDialog.getByRole('checkbox', { name: /Giới thiệu/ }).uncheck();
+  await importDialog.getByRole('button', { name: 'Áp dụng 2 mục' }).click();
+  await expect(page.getByText('Đã nhập dữ liệu từ CV')).toBeVisible();
+  await expect(page.getByText('Kubernetes').first()).toBeVisible();
+  await expect(page.getByLabel('Họ tên *')).toHaveValue(USER.name);
+
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
   await expect(page.getByText(/Đã xuất bản · Công khai/)).toBeVisible();
   const url = await page.getByText(new RegExp(`^${WEB_URL}/[a-z0-9-]+$`)).first().innerText();
