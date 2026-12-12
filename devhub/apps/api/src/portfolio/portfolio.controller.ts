@@ -4,6 +4,8 @@ import {
   createPortfolioSchema,
   publicVisibilitySchema,
   reorderSectionsSchema,
+  resumeImportApplySchema,
+  resumeImportPreviewSchema,
   SECTION_TYPES,
   updatePortfolioSchema,
   updateSectionSchema,
@@ -11,6 +13,7 @@ import {
   type PortfolioSectionDto,
   type PortfolioSummaryDto,
   type PublicPortfolio,
+  type ResumeImportDraft,
   type SectionType,
   type SlugCheck,
 } from '@devhub/shared-types';
@@ -46,6 +49,14 @@ export class PortfolioController {
     return this.portfolios.create(user.id, parseBody(createPortfolioSchema, body));
   }
 
+  /** FR-INT-02: parse pasted CV / LinkedIn text into a draft (nothing is saved). */
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('import/preview')
+  @HttpCode(200)
+  importPreview(@Body() body: unknown): ResumeImportDraft {
+    return this.portfolios.previewImport(parseBody(resumeImportPreviewSchema, body).text);
+  }
+
   @Get(':id')
   get(@CurrentUser() user: Principal, @Param('id', portfolioId) id: string): Promise<PortfolioDto> {
     return this.portfolios.get(user.id, id);
@@ -72,6 +83,14 @@ export class PortfolioController {
   @Put(':id/sections/:type')
   updateSection(@CurrentUser() user: Principal, @Param('id', portfolioId) id: string, @Param('type') type: string, @Body() body: unknown): Promise<PortfolioSectionDto> {
     return this.portfolios.updateSection(user.id, id, sectionType(type), parseBody(updateSectionSchema, body));
+  }
+
+  /** FR-INT-02: apply the chosen sections of an imported CV, filling gaps only. */
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post(':id/import')
+  @HttpCode(200)
+  importResume(@CurrentUser() user: Principal, @Param('id', portfolioId) id: string, @Body() body: unknown): Promise<PortfolioDto> {
+    return this.portfolios.importResume(user.id, id, parseBody(resumeImportApplySchema, body));
   }
 
   @Put(':id/order')

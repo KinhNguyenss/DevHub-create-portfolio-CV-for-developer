@@ -174,4 +174,53 @@ describe.skipIf(!dbUrl)('Portfolio (e2e, database)', () => {
     const res = await http().post(`/portfolios/${p.id}/publish`).set(auth).expect(400);
     expect(res.body.message).toContain('ít nhất 1 dự án');
   });
+
+  it('imports an old CV: preview saves nothing, apply fills gaps only (FR-INT-02)', async () => {
+    const { auth } = await signUp('pf-import', 'Trần Bình');
+    const other = await signUp('pf-import-other');
+    const p = (await http().post('/portfolios').set(auth).send({}).expect(201)).body;
+    const cv = [
+      'Trần Thị Bình',
+      'Frontend Engineer',
+      'binh@example.com',
+      'Kinh nghiệm',
+      'Acme Corp - Frontend Engineer',
+      '01/2022 - Hiện tại',
+      '- Xây dựng design system',
+      'Kỹ năng',
+      'React, TypeScript, Next.js',
+    ].join('\n');
+
+    await http().post('/portfolios/import/preview').send({ text: cv }).expect(401);
+    await http().post('/portfolios/import/preview').set(auth).send({ text: 'ngắn' }).expect(400);
+    const preview = (await http().post('/portfolios/import/preview').set(auth).send({ text: cv }).expect(200)).body;
+    expect(preview.found).toEqual(['about', 'skills', 'experience', 'contact']);
+    expect(preview.experience.items[0]).toMatchObject({ company: 'Acme Corp', role: 'Frontend Engineer', start: '2022-01', end: '' });
+
+    // Preview stored nothing.
+    const before = (await http().get(`/portfolios/${p.id}`).set(auth).expect(200)).body;
+    const skillsBefore = before.sections.find((s: { type: string }) => s.type === 'skills');
+    expect(skillsBefore.content.items).toEqual([]);
+
+    // The user already typed a skill and a headline: those must survive.
+    const about = before.sections.find((s: { type: string }) => s.type === 'about');
+    await http().put(`/portfolios/${p.id}/sections/skills`).set(auth).send({ updatedAt: skillsBefore.updatedAt, content: { items: ['react', 'Go'] } }).expect(200);
+    await http().put(`/portfolios/${p.id}/sections/about`).set(auth).send({ updatedAt: about.updatedAt, content: { ...about.content, headline: 'Tự viết' } }).expect(200);
+
+    await http().post(`/portfolios/${p.id}/import`).set(other.auth).send({ text: cv, sections: ['skills'] }).expect(404);
+    await http().post(`/portfolios/${p.id}/import`).set(auth).send({ text: cv, sections: [] }).expect(400);
+    await http().post(`/portfolios/${p.id}/import`).set(auth).send({ text: cv, sections: ['projects'] }).expect(400);
+
+    const after = (await http().post(`/portfolios/${p.id}/import`).set(auth).send({ text: cv, sections: ['about', 'skills', 'experience'] }).expect(200)).body;
+    const get = (type: string) => after.sections.find((s: { type: string }) => s.type === type).content;
+    expect(get('skills').items).toEqual(['react', 'Go', 'TypeScript', 'Next.js']);
+    expect(get('about').headline).toBe('Tự viết');
+    expect(get('experience').items).toHaveLength(1);
+    // Not selected → untouched.
+    expect(get('contact').email).toBe('');
+
+    // Importing again adds no duplicates.
+    const again = (await http().post(`/portfolios/${p.id}/import`).set(auth).send({ text: cv, sections: ['experience'] }).expect(200)).body;
+    expect(again.sections.find((s: { type: string }) => s.type === 'experience').content.items).toHaveLength(1);
+  });
 });
