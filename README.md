@@ -81,6 +81,7 @@ Mẫu đầy đủ nằm ở `devhub/.env.example`. File `.env` đã có trong `
 | `RESEND_API_KEY`, `EMAIL_FROM` | Có trên production | resend.com → API Keys. Cần xác minh domain gửi thư. |
 | `CLOUDINARY_URL` | Không | Cloudinary → Dashboard → API environment variable (dạng `cloudinary://…`). |
 | `FRONTEND_URL` | Có | Địa chỉ web, ví dụ `https://<tên>.vercel.app`. |
+| `SITE_URL` | Không | Địa chỉ công khai của web cho `sitemap.xml`, `robots.txt` và Open Graph. Trên Vercel tự lấy domain production nếu để trống. |
 | `AI_PROVIDER` | Không | `auto` (mặc định), `mock` hoặc `rules`. |
 | `AI_DAILY_LIMIT_PER_USER`, `AI_GLOBAL_DAILY_BUDGET` | Không | Hạn mức AI, mặc định 10 lượt/người/ngày và 200 lượt/ngày. |
 | `MAX_PORTFOLIOS_PER_USER`, `MAX_CVS_PER_USER` | Không | Mặc định 5 và 10. |

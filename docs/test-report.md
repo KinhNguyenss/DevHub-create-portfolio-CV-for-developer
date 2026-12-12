@@ -1,17 +1,17 @@
 # Báo cáo kiểm thử DevHub
 
-Ngày chạy: 10/12/2026 · Nhánh: `docs/submission-pack` · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
+Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34, #35 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
 
 ## 1. Tóm tắt
 
 | Tầng | Công cụ | Số ca | Kết quả | Lệnh chạy |
 |---|---|---|---|---|
-| Unit (API) | Vitest 4 | 237 | 237 đạt | `npm test -w @devhub/api` |
+| Unit (API) | Vitest 5 | 241 (22 file) | 241 đạt | `npm test -w @devhub/api` |
 | Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 27 | 27 đạt | `npm run test:e2e -w @devhub/api` |
-| E2E trình duyệt | Playwright | 5 (luồng chính, nhiều bước) | 5 đạt | `npm run test:browser -w @devhub/e2e` |
+| E2E trình duyệt | Playwright | 7 (5 bước luồng chính + 2 SEO) | 7 đạt | `npm run test:browser -w @devhub/e2e` |
 | Đánh giá chất lượng AI | Vitest harness | bộ eval + red-team | xem [ai-eval-report.md](ai-eval-report.md), [ai-redteam-report.md](ai-redteam-report.md) | `npm run ai:eval`, `npm run ai:redteam` |
 | Tĩnh | `tsc`, oxlint, ESLint | toàn bộ workspace | 0 lỗi, 0 cảnh báo | `npx turbo run typecheck lint` |
-| Bảo mật | gitleaks, CodeQL, Dependabot | mỗi push/PR | đạt trên `main` | GitHub Actions |
+| Bảo mật | gitleaks, CodeQL, Dependabot, `npm audit` | mỗi push/PR | 0 cảnh báo CodeQL mở, `npm audit` 0 lỗ hổng | GitHub Actions |
 
 Không có ca nào bị bỏ qua (`skip`) hoặc đánh dấu "flaky".
 
@@ -29,8 +29,8 @@ Không có ca nào bị bỏ qua (`skip`) hoặc đánh dấu "flaky".
 
 | Phạm vi | Statements | Branches | Functions | Lines | Ngưỡng bắt buộc |
 |---|---|---|---|---|---|
-| Module AI (`src/ai/**`) | 97,5% | 92% | 94,9% | 97,6% | 90% cả 4 chỉ số, CI fail nếu thấp hơn |
-| Toàn API, chỉ unit | 41,4% | 41,7% | 39,7% | 41,4% | không đặt |
+| Module AI (`src/ai/**`) | 98,0% | 92,1% | 94,9% | 98,2% | 90% cả 4 chỉ số, CI fail nếu thấp hơn |
+| Toàn API, chỉ unit | 41,4% | 41,7% | 39,9% | 41,5% | không đặt |
 | Toàn API, unit + tích hợp | ~85,6% lines | | | | không đặt |
 
 Phần còn lại của API (controller, service gọi DB) được phủ bằng kiểm thử tích hợp thay vì mock DB, vì mock Prisma dễ cho kết quả đúng giả.
@@ -143,7 +143,24 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 
 Đánh giá bảo mật chi tiết theo OWASP Top 10 và OWASP LLM Top 10: [security-review.md](security-review.md).
 
-## 7. Cách chạy lại
+## 7. Kiểm tra trên production (smoke test)
+
+Ngày 12/12/2026, sau khi deploy v1.0.0 (web trên Vercel, API trên Render, commit `43d1a11`). Chỉ gọi các trang và endpoint công khai, không tạo tài khoản trên production.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Trang `/`, `/login`, `/register`, `/forgot-password` | 200 |
+| Slug không tồn tại, mã rút gọn không tồn tại | 404 |
+| API `/health` (trực tiếp và qua proxy `/api/health` của web) | 200 |
+| API cần đăng nhập (`/cvs`, `/portfolios`, `/auth/me`) khi chưa đăng nhập | 401 |
+| Header web | CSP (`frame-ancestors 'none'`, `object-src 'none'`), HSTS 2 năm + preload, `nosniff`, Referrer-Policy, Permissions-Policy |
+| Header API (Helmet 9) | CSP, HSTS, `nosniff`, `X-Frame-Options`, CORP/COOP |
+| CORS với origin lạ | Không trả `Access-Control-Allow-Origin` |
+| `robots.txt`, `sitemap.xml` | 404 trước PR #35; sau PR #35 có test tự động trong `e2e/tests/seo.spec.ts` |
+| `npm audit` (registry npmjs) | 0 lỗ hổng sau PR #34 |
+| gitleaks trên toàn bộ file ở HEAD | không phát hiện secret |
+
+## 8. Cách chạy lại
 
 ```bash
 cd devhub
@@ -158,7 +175,7 @@ npx playwright install chromium
 E2E_DATABASE_URL=<url-db-test> npm run test:browser -w @devhub/e2e
 ```
 
-## 8. Hạn chế đã biết
+## 9. Hạn chế đã biết
 
 - Thư viện mẫu và luồng onboarding chưa có kiểm thử tự động ở giao diện, mới kiểm thủ công.
 - Xuất PDF dùng chức năng in của trình duyệt; kiểm thử tự động chỉ xác nhận API ghi nhận lần xuất, không so sánh nội dung PDF.
