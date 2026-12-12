@@ -1,9 +1,11 @@
 # DevHub: Portfolio và CV cho lập trình viên
 
+[![CI](https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/actions/workflows/ci.yml) [![CodeQL](https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/actions/workflows/codeql.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node](https://img.shields.io/badge/node-24-339933?logo=node.js&logoColor=white)
+
 DevHub giúp lập trình viên tạo trang **portfolio công khai** và **CV chuẩn ATS** từ dữ liệu GitHub. Nội dung giới thiệu, mô tả dự án và gợi ý kỹ năng được AI soạn nháp; người dùng duyệt từng bản nháp trước khi lưu.
 
 - **Web:** Next.js 16 (React 19, Tailwind 4), deploy trên Vercel.
-- **API:** NestJS 11 + Prisma 6 + PostgreSQL (Neon), deploy trên Render.
+- **API:** NestJS 12 + Prisma 6 + PostgreSQL (Neon), deploy trên Render.
 - **AI:** Gemini → Groq → bộ quy tắc (tự chuyển sang lớp sau khi lớp trước lỗi). Key AI chỉ nằm ở backend.
 - **Dịch vụ ngoài:** Resend (email), Cloudinary (ảnh), GitHub OAuth (đăng nhập).
 
@@ -37,7 +39,7 @@ render.yaml              cấu hình Render cho API
 
 ## Chạy trên máy
 
-Cần Node.js 22 trở lên và một database PostgreSQL. Có thể dùng branch dev miễn phí trên Neon.
+Cần Node.js 22 trở lên (CI và production dùng Node 24, xem `.nvmrc`) và một database PostgreSQL. Có thể dùng branch dev miễn phí trên Neon.
 
 ```bash
 cd devhub
@@ -126,6 +128,8 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 | `docs/test-report.md` | Báo cáo kiểm thử, độ phủ mã, ma trận truy vết FR → test |
 | `CHANGELOG.md` | Lịch sử thay đổi theo từng giai đoạn |
 | `SECURITY.md` | Chính sách báo cáo lỗ hổng |
+| `CONTRIBUTING.md` | Quy trình nhánh, commit, PR, review và quy ước code |
+| `LICENSE` | Giấy phép MIT |
 | `docs/ai-eval-report.md` | Kết quả đánh giá chất lượng AI theo từng phiên bản prompt |
 | `docs/ai-redteam-report.md` | Kết quả bộ tấn công prompt injection |
 | `docs/security-review.md` | Đối chiếu OWASP, các phát hiện và cách xử lý, quy trình đổi key |

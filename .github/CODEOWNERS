@@ -1,0 +1,9 @@
+# Người duyệt mặc định cho mọi thay đổi. Nhánh main yêu cầu 1 review từ người khác tác giả.
+*                         @TTTT0803 @KinhNguyenss @duongvt05
+
+# Phần nhạy cảm về bảo mật và hạ tầng: cần người phụ trách xem kỹ.
+/.github/                 @TTTT0803 @KinhNguyenss
+/devhub/apps/api/src/auth/ @TTTT0803 @KinhNguyenss
+/devhub/apps/api/prisma/  @TTTT0803 @KinhNguyenss
+/render.yaml              @TTTT0803 @KinhNguyenss
+/SECURITY.md              @TTTT0803 @KinhNguyenss
