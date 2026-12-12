@@ -7,11 +7,17 @@
 ### Thêm
 - `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, bản tiếng Việt).
 - README: hướng dẫn dùng thử nhanh, cấu trúc thư mục đầy đủ, tóm tắt kết quả kiểm thử. Báo cáo kiểm thử thêm mục kiểm thử thủ công từng tính năng.
+- Thông báo cũ hơn 7 ngày hiển thị theo tuần; huy hiệu chuông đếm tới 99+.
+- `sitemap.xml` có `lastModified`; metadata Open Graph thêm `locale`, `siteName` và thẻ Twitter.
+- Logo trên thanh điều hướng trang chủ dẫn về `/`. `PageHeader` cho phép bỏ trống mô tả.
 
 ### Sửa
 - Mục mới trong portfolio (dự án, kinh nghiệm…) không còn tự thu gọn khi đang gõ tên, trước đây chỉ lưu được ký tự đầu.
 - Bấm "Tải PDF" khi CV đang tự lưu không còn làm giao diện quay về bản cũ (PDF thiếu nội dung, có thể ghi đè dữ liệu). Đồng bộ từ portfolio dừng lại nếu lưu thất bại.
 - Nhật ký kiểm duyệt ghi email người dùng khi khóa/mở khóa, bỏ chữ lặp.
+- Slug `forgot-password`, `reset-password`, `verify-email` được dành riêng, tránh portfolio bị trang hệ thống che mất. `robots.txt` chặn thêm `/forgot-password`.
+- `timeAgo` trả về chuỗi rỗng khi ngày không hợp lệ thay vì "NaN"; `siteUrl` bỏ dấu `/` thừa ở domain Vercel.
+- Nút đăng xuất có viền focus khi dùng bàn phím; breadcrumb trong workspace là landmark điều hướng.
 
 ## [1.1.0] — 2026-12-12
 
