@@ -133,6 +133,7 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 | `CHANGELOG.md` | Lịch sử thay đổi theo từng giai đoạn |
 | `SECURITY.md` | Chính sách báo cáo lỗ hổng |
 | `CONTRIBUTING.md` | Quy trình nhánh, commit, PR, review và quy ước code |
+| `CODE_OF_CONDUCT.md` | Bộ quy tắc ứng xử (Contributor Covenant 2.1) |
 | `LICENSE` | Giấy phép MIT |
 | `docs/ai-eval-report.md` | Kết quả đánh giá chất lượng AI theo từng phiên bản prompt |
 | `docs/ai-redteam-report.md` | Kết quả bộ tấn công prompt injection |

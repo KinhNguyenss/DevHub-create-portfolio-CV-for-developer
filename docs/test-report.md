@@ -167,6 +167,15 @@ Ngày 12/12/2026, sau khi deploy v1.0.0 (web trên Vercel, API trên Render, com
 | `npm audit` (registry npmjs) | 0 lỗ hổng sau PR #34 |
 | gitleaks trên toàn bộ file ở HEAD | không phát hiện secret |
 
+Kiểm tra lại sau khi deploy v1.1.0 (commit `5ea5f71`, CI #88 xanh):
+
+| Kiểm tra | Kết quả |
+|---|---|
+| API `GET /templates` (trực tiếp và qua `/api/templates`) | 200, trả danh sách mẫu đang hiện |
+| API `GET /auth/providers` | 200, `{"github":true,"google":false}`: nút Google ẩn vì chưa cấu hình |
+| Trang `/`, `/login`, `/register`, `/workspace/overview`, `robots.txt`, `sitemap.xml` | 200 |
+| Chạy lại toàn bộ trên máy: build, typecheck, lint, 266 unit, 34 API e2e, 10 browser e2e, `npm audit` | Tất cả đạt, 0 lỗ hổng |
+
 ## 8. Cách chạy lại
 
 ```bash

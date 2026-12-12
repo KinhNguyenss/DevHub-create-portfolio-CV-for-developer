@@ -5,6 +5,13 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, bản tiếng Việt).
+
+## [1.1.0] — 2026-12-12
+
+Hoàn tất 35/35 yêu cầu chức năng trong SRS.
+
+### Thêm
 - Đăng nhập bằng Google (FR-AUTH-04), theo chuẩn OpenID Connect. Chỉ bật khi đặt đủ `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`; trang đăng nhập hỏi `GET /auth/providers` để biết có hiện nút hay không. Tài khoản khớp theo Google id rồi theo email đã xác thực; khi liên kết vào tài khoản chưa xác thực, mật khẩu cũ bị vô hiệu. Không lưu access token của Google. Thêm cột `users.google_id` (migration bổ sung).
 - Quản lý mẫu giao diện cho admin (FR-TPL-02): tab "Mẫu giao diện" trong trang Quản trị để đổi tên, mô tả, nhóm lọc, thứ tự và ẩn/hiện mẫu, có ghi nhật ký. Mẫu bị ẩn không chọn được cho portfolio mới, portfolio đang dùng vẫn hiển thị. Thêm `GET /templates`, `GET/PATCH /admin/templates` và 2 migration chỉ bổ sung.
 - Kiểm thử trình duyệt cho thư viện mẫu và bộ lọc (FR-TPL-01).
@@ -86,4 +93,5 @@ Bản phát hành đầu tiên: đủ luồng chính (đăng ký → GitHub → 
 - Monorepo Turborepo, kiểm tra biến môi trường, baseline bảo mật, CI, deploy Vercel/Render có duyệt.
 - Bỏ gói Premium và thanh toán: DevHub miễn phí hoàn toàn (05/12/2026).
 
+[1.1.0]: https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/releases/tag/v1.1.0
 [1.0.0]: https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/releases/tag/v1.0.0
