@@ -4,6 +4,8 @@
 
 DevHub giúp lập trình viên tạo trang **portfolio công khai** và **CV chuẩn ATS** từ dữ liệu GitHub. Nội dung giới thiệu, mô tả dự án và gợi ý kỹ năng được AI soạn nháp; người dùng duyệt từng bản nháp trước khi lưu.
 
+**Bản chạy thật:** web <https://devhub-web-delta.vercel.app> · API <https://devhub-api-u5m8.onrender.com/health> (gói miễn phí, lần gọi đầu có thể chậm 30–60 giây).
+
 - **Web:** Next.js 16 (React 19, Tailwind 4), deploy trên Vercel.
 - **API:** NestJS 12 + Prisma 6 + PostgreSQL (Neon), deploy trên Render.
 - **AI:** Gemini → Groq → bộ quy tắc (tự chuyển sang lớp sau khi lớp trước lỗi). Key AI chỉ nằm ở backend.
@@ -15,12 +17,12 @@ DevHub giúp lập trình viên tạo trang **portfolio công khai** và **CV ch
 |---|---|
 | Tài khoản | Đăng ký/đăng nhập bằng email hoặc GitHub. Xác thực email. Quên mật khẩu. Khóa 15 phút sau 5 lần đăng nhập sai. Email chào mừng. |
 | GitHub | Đồng bộ hồ sơ và repo, chọn dự án nổi bật. |
-| Portfolio | Mỗi tài khoản tối đa 5 portfolio. 7 mục nội dung, 4 mẫu giao diện, tự lưu và cảnh báo khi hai tab sửa cùng lúc. AI viết phần giới thiệu, mô tả dự án và gợi ý kỹ năng. Xuất bản ra `/{slug}`, bật/tắt công khai. |
+| Portfolio | Mỗi tài khoản tối đa 5 portfolio. 7 mục nội dung, 4 mẫu giao diện có bộ lọc theo nhóm, nhập dữ liệu từ CV cũ hoặc LinkedIn (chỉ điền ô trống, không ghi đè), tự lưu và cảnh báo khi hai tab sửa cùng lúc. AI viết phần giới thiệu, mô tả dự án và gợi ý kỹ năng. Xuất bản ra `/{slug}`, bật/tắt công khai. |
 | CV | Nhiều phiên bản CV. Đồng bộ dữ liệu từ portfolio. Gợi ý từ khóa ATS theo lĩnh vực. Xuất PDF khổ A4. |
 | Chia sẻ | Link rút gọn `/s/{mã}` kèm mã QR, đếm lượt mở. Upload ảnh đại diện và ảnh dự án. |
 | Thống kê | Biểu đồ lượt xem theo ngày và nguồn truy cập (không tính lượt xem của chính chủ). |
 | Dữ liệu cá nhân | Tải toàn bộ dữ liệu (JSON). Xóa tài khoản: gỡ mọi trang công khai ngay, xóa vĩnh viễn sau 30 ngày (Nghị định 13/2023). |
-| Quản trị | Số liệu tổng quan. Khóa/mở khóa người dùng, ẩn/bỏ ẩn portfolio (bắt buộc ghi lý do). Nhật ký kiểm duyệt. |
+| Quản trị | Số liệu tổng quan. Khóa/mở khóa người dùng, ẩn/bỏ ẩn portfolio (bắt buộc ghi lý do). Quản lý mẫu giao diện: đổi tên, mô tả, nhóm, thứ tự, ẩn/hiện. Nhật ký kiểm duyệt. |
 | Thông báo | Chuông thông báo trong ứng dụng, kèm email qua Resend. |
 
 ## Cấu trúc thư mục
@@ -140,7 +142,8 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 
 ## Giới hạn đã biết
 
-- Ngoài phạm vi bản nộp: đăng nhập Google (FR-AUTH-04, đã có GitHub), quản lý mẫu cho admin (FR-TPL-02). Chi tiết ở `docs/test-report.md` mục 5.
+- Chưa có đăng nhập bằng Google (FR-AUTH-04); đăng nhập bằng email và GitHub đã đầy đủ. Chi tiết ở `docs/test-report.md` mục 5.
+- Admin quản lý được danh mục mẫu (tên, mô tả, nhóm, thứ tự, ẩn/hiện), nhưng bố cục của một mẫu mới vẫn phải viết bằng code và phát hành.
 - Gói miễn phí của Render ngủ sau 15 phút không có request, nên lần gọi đầu có thể chậm khoảng 30–60 giây. Dùng UptimeRobot ping `/health` để giữ API thức.
 - Xuất PDF dùng hộp thoại in của trình duyệt (`window.print()`), nên kết quả hiển thị đúng nhất trên Chrome và Edge.
 - Access token còn hiệu lực tối đa 15 phút sau khi tài khoản bị khóa hoặc xóa; refresh token bị thu hồi ngay (xem mục 4 của báo cáo bảo mật).

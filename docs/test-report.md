@@ -1,14 +1,14 @@
 # Báo cáo kiểm thử DevHub
 
-Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34, #35 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
+Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34 đến #37 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
 
 ## 1. Tóm tắt
 
 | Tầng | Công cụ | Số ca | Kết quả | Lệnh chạy |
 |---|---|---|---|---|
-| Unit (API) | Vitest 5 | 250 (23 file) | 250 đạt | `npm test -w @devhub/api` |
-| Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 28 | 28 đạt | `npm run test:e2e -w @devhub/api` |
-| E2E trình duyệt | Playwright | 7 (5 bước luồng chính + 2 SEO) | 7 đạt | `npm run test:browser -w @devhub/e2e` |
+| Unit (API) | Vitest 5 | 260 (24 file) | 260 đạt | `npm test -w @devhub/api` |
+| Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 29 | 29 đạt | `npm run test:e2e -w @devhub/api` |
+| E2E trình duyệt | Playwright | 9 (5 bước luồng chính + 2 SEO + 2 mẫu giao diện) | 9 đạt | `npm run test:browser -w @devhub/e2e` |
 | Đánh giá chất lượng AI | Vitest harness | bộ eval + red-team | xem [ai-eval-report.md](ai-eval-report.md), [ai-redteam-report.md](ai-redteam-report.md) | `npm run ai:eval`, `npm run ai:redteam` |
 | Tĩnh | `tsc`, oxlint, ESLint | toàn bộ workspace | 0 lỗi, 0 cảnh báo | `npx turbo run typecheck lint` |
 | Bảo mật | gitleaks, CodeQL, Dependabot, `npm audit` | mỗi push/PR | 0 cảnh báo CodeQL mở, `npm audit` 0 lỗ hổng | GitHub Actions |
@@ -19,7 +19,7 @@ Không có ca nào bị bỏ qua (`skip`) hoặc đánh dấu "flaky".
 
 - **Unit**: logic thuần, không mạng, không DB. Ưu tiên phần rủi ro cao: AI (bảo vệ prompt injection, kiểm tra bịa đặt, quota, fallback nhà cung cấp), mã hóa token, ẩn bí mật trong log, kiểm tra biến môi trường, chuẩn hóa lỗi.
 - **Tích hợp API**: khởi động NestJS thật, gọi HTTP qua Supertest, ghi vào PostgreSQL thật trên một schema dùng riêng. Email, GitHub, Cloudinary, Gemini/Groq được thay bằng bản giả ở biên (không gọi dịch vụ ngoài, không dùng key thật).
-- **E2E trình duyệt**: build production của web + API, một người dùng đi hết luồng chính bằng Chromium: đăng nhập → tạo portfolio (dữ liệu GitHub có sẵn) → AI gợi ý (chế độ mock) → xem trước desktop/mobile → xuất bản → khách xem trang công khai và được đếm lượt → tạo CV + gợi ý ATS → xuất dữ liệu cá nhân → xóa tài khoản.
+- **E2E trình duyệt**: build production của web + API, một người dùng đi hết luồng chính bằng Chromium: đăng nhập → tạo portfolio (dữ liệu GitHub có sẵn) → AI gợi ý (chế độ mock) → xem trước desktop/mobile → nhập dữ liệu từ CV cũ → xuất bản → khách xem trang công khai và được đếm lượt → tạo CV + gợi ý ATS → xuất dữ liệu cá nhân → xóa tài khoản.
 - **Đánh giá AI**: bộ câu hỏi chuẩn đo độ bám dữ liệu (không bịa công nghệ/số liệu) và bộ red-team đo khả năng chống prompt injection.
 - **CI**: mọi PR phải qua `secrets` (gitleaks), `build` (typecheck, lint, unit, tích hợp, build), `browser-e2e`, CodeQL. Nhánh `main` được bảo vệ.
 
@@ -30,7 +30,7 @@ Không có ca nào bị bỏ qua (`skip`) hoặc đánh dấu "flaky".
 | Phạm vi | Statements | Branches | Functions | Lines | Ngưỡng bắt buộc |
 |---|---|---|---|---|---|
 | Module AI (`src/ai/**`) | 98,0% | 92,1% | 94,9% | 98,2% | 90% cả 4 chỉ số, CI fail nếu thấp hơn |
-| Toàn API, chỉ unit | 41,4% | 41,7% | 39,9% | 41,5% | không đặt |
+| Toàn API, chỉ unit | 41,7% | 41,9% | 40,5% | 41,8% | không đặt |
 | Toàn API, unit + tích hợp | ~85,6% lines | | | | không đặt |
 
 Phần còn lại của API (controller, service gọi DB) được phủ bằng kiểm thử tích hợp thay vì mock DB, vì mock Prisma dễ cho kết quả đúng giả.
@@ -50,6 +50,7 @@ Phần còn lại của API (controller, service gọi DB) được phủ bằng
 | IT-AUTH-06..08 | auth.e2e-spec.ts | GitHub OAuth: chuyển hướng kèm state cookie; từ chối state sai; tạo tài khoản, lưu token đã mã hóa |
 | IT-PF-01 | portfolio.e2e-spec.ts | tạo → sửa → xung đột 409 → sắp xếp → bật/tắt công khai → xuất bản → trang công khai → nhân bản |
 | IT-PF-02 | portfolio.e2e-spec.ts | xuất bản bắt buộc có họ tên và ít nhất 1 dự án |
+| IT-PF-03 | portfolio.e2e-spec.ts | nhập CV cũ: xem trước không lưu gì, áp dụng chỉ điền ô trống, người khác bị 404, nhập lại không nhân đôi |
 | IT-CV-01 | cv.e2e-spec.ts | tạo CV từ portfolio → sửa → đồng bộ → ghi nhận xuất PDF → nhân bản (phiên bản) |
 | IT-SH-01 | share.e2e-spec.ts | link rút gọn portfolio/CV: tạo 1 lần, phân giải, đếm, thu hồi |
 | IT-SH-02 | share.e2e-spec.ts | upload kiểm tra loại, dung lượng và magic bytes thật của file |
@@ -61,24 +62,28 @@ Phần còn lại của API (controller, service gọi DB) được phủ bằng
 | IT-PRV-04 | privacy.e2e-spec.ts | xóa tài khoản: xác nhận, gỡ xuất bản, thu hồi phiên, xóa hẳn sau thời hạn lưu |
 | IT-ADM-01 | admin.e2e-spec.ts | email chào mừng + thông báo sau khi xác thực email |
 | IT-ADM-02 | admin.e2e-spec.ts | guard admin, thống kê, ẩn/khôi phục portfolio kèm lý do, khóa/mở khóa user, nhật ký kiểm duyệt |
+| IT-ADM-03 | admin.e2e-spec.ts | quản lý mẫu: quyền, validate, sửa và ẩn mẫu, mẫu ẩn biến khỏi danh sách công khai và không chọn được, không ẩn được mẫu mặc định, ghi nhật ký |
 
-### 4.2 E2E trình duyệt (`devhub/e2e/tests/main-flow.spec.ts`)
+### 4.2 E2E trình duyệt (`devhub/e2e/tests/`)
 
 | Mã | Ca kiểm thử |
 |---|---|
 | E2E-01 | sai mật khẩu bị từ chối, đúng mật khẩu vào workspace |
-| E2E-02 | portfolio điền sẵn từ GitHub, AI gợi ý (mock), tự lưu, xem trước desktop/mobile, xuất bản |
+| E2E-02 | portfolio điền sẵn từ GitHub, AI gợi ý (mock), tự lưu, xem trước desktop/mobile, nhập dữ liệu từ CV cũ, xuất bản |
 | E2E-03 | khách ẩn danh xem trang công khai, được đếm đúng 1 lượt; slug không tồn tại trả 404 |
 | E2E-04 | tạo CV từ portfolio, có gợi ý ATS |
 | E2E-05 | xuất dữ liệu cá nhân, xóa tài khoản |
+| E2E-06, 07 | `seo.spec.ts`: `robots.txt` chặn khu vực riêng tư; `sitemap.xml` chỉ liệt kê trang công khai |
+| E2E-08 | `templates.spec.ts`: thư viện liệt kê đủ mẫu, lọc theo nhóm |
+| E2E-09 | `templates.spec.ts`: admin ẩn một mẫu, thư viện không còn mẫu đó, rồi hiện lại |
 
-### 4.3 Unit (`devhub/apps/api/src/**/*.spec.ts`, 21 file, 237 ca)
+### 4.3 Unit (`devhub/apps/api/src/**/*.spec.ts`, 24 file, 260 ca)
 
 | Nhóm | File |
 |---|---|
 | AI | ai.service, ai-quota.service, contract, guards (sanitize, grounding, output), injection, providers |
 | Bảo mật/chung | crypto (AES-GCM token), redact (ẩn bí mật trong log), cookies, validate, all-exceptions.filter, config/env |
-| Nghiệp vụ | auth/token.service, portfolio, revalidate.service, cv (ATS, đồng bộ), share, analytics, github.service, github/readme, upload/cloudinary |
+| Nghiệp vụ | auth/token.service, portfolio, resume-import (nhập CV cũ/LinkedIn), revalidate.service, template.service, cv (ATS, đồng bộ), share, analytics, github.service, github/readme, upload/cloudinary |
 
 ## 5. Ma trận truy vết yêu cầu (FR → kiểm thử)
 
@@ -95,8 +100,8 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-AUTH-05 | Quên/đặt lại mật khẩu | Xong | IT-AUTH-02, IT-AUTH-04 |
 | FR-AUTH-06 | Cập nhật hồ sơ | Xong | IT-PRV-02 |
 | FR-AUTH-07 | Xóa tài khoản (soft delete) | Xong | IT-PRV-04, E2E-05 |
-| FR-TPL-01 | Thư viện mẫu, lọc | Xong | e2e trình duyệt `templates.spec.ts` (liệt kê đủ mẫu, lọc theo nhóm); mẫu được dùng trong IT-PF-01 |
-| FR-TPL-02 | Quản lý mẫu (Admin) | Xong | `template.service.spec.ts`; e2e API `admin manages the template catalogue` (quyền, sửa, ẩn, mẫu ẩn không chọn được, nhật ký); e2e trình duyệt admin ẩn rồi hiện lại mẫu. Bố cục mẫu mới vẫn cần phát hành mã |
+| FR-TPL-01 | Thư viện mẫu, lọc | Xong | E2E-08; mẫu được dùng trong IT-PF-01 |
+| FR-TPL-02 | Quản lý mẫu (Admin) | Xong | `template.service.spec.ts`; IT-ADM-03; E2E-09. Bố cục mẫu mới vẫn cần phát hành mã |
 | FR-TPL-03 | Mẫu Premium | Loại bỏ (miễn phí) | — |
 | FR-PF-01 | Tạo portfolio nháp | Xong | IT-PF-01, E2E-02 |
 | FR-PF-02 | Sửa nội dung theo khối | Xong | IT-PF-01, unit portfolio |
@@ -118,7 +123,7 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-PUB-04 | Link rút gọn / QR | Xong | IT-SH-01, unit share |
 | FR-PUB-05 | Thống kê lượt xem | Xong | IT-PRV-01, E2E-03, unit analytics |
 | FR-INT-01 | Liên kết GitHub, gợi ý dự án/kỹ năng | Xong | IT-GH-01..03, unit github.service, readme |
-| FR-INT-02 | Nhập từ LinkedIn/CV cũ | Xong | `resume-import.spec.ts` (CV tiếng Việt, bản xuất PDF của LinkedIn, gộp không ghi đè); e2e API `imports an old CV`; e2e trình duyệt bước portfolio |
+| FR-INT-02 | Nhập từ LinkedIn/CV cũ | Xong | `resume-import.spec.ts` (CV tiếng Việt, bản xuất PDF của LinkedIn, gộp không ghi đè); IT-PF-03; E2E-02 |
 | FR-INT-03 | Liên kết mạng xã hội | Xong | unit portfolio, cv (khối liên hệ) |
 | FR-BIL-01..03 | Bảng giá, thanh toán, hóa đơn | Loại bỏ (miễn phí) | — |
 | FR-NOTI-01 | Email chào mừng | Xong | IT-ADM-01 |
@@ -127,7 +132,7 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-ADM-02 | Kiểm duyệt nội dung | Xong | IT-ADM-02 |
 | FR-ADM-03 | Báo cáo tổng quan | Xong | IT-ADM-02 |
 
-**Tổng hợp (35 FR trong phạm vi):** 33 Xong, 1 Một phần (FR-AUTH-04), 1 Chưa làm (FR-TPL-02).
+**Tổng hợp (35 FR trong phạm vi):** 34 Xong, 1 Một phần (FR-AUTH-04).
 
 ## 6. Yêu cầu phi chức năng được kiểm thử
 
@@ -177,6 +182,6 @@ E2E_DATABASE_URL=<url-db-test> npm run test:browser -w @devhub/e2e
 
 ## 9. Hạn chế đã biết
 
-- Thư viện mẫu và luồng onboarding chưa có kiểm thử tự động ở giao diện, mới kiểm thủ công.
+- Luồng onboarding (chọn mục tiêu, kết nối GitHub, hồ sơ) chưa có kiểm thử tự động ở giao diện, mới kiểm thủ công.
 - Xuất PDF dùng chức năng in của trình duyệt; kiểm thử tự động chỉ xác nhận API ghi nhận lần xuất, không so sánh nội dung PDF.
 - Độ phủ unit toàn API ở mức 41%; phần còn lại dựa vào kiểm thử tích hợp với DB thật.

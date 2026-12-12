@@ -100,6 +100,30 @@ function toHttps(u: string): string {
   return /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
 }
 
+/**
+ * Classifies a link by its real host name, so "github.com.evil.io/x" or
+ * "evilgithub.com/x" are never taken for GitHub or LinkedIn profiles.
+ */
+function profileKind(raw: string): 'github' | 'linkedin' | 'website' | null {
+  let url: URL;
+  try {
+    url = new URL(toHttps(raw));
+  } catch {
+    return null;
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  const path = url.pathname.split('/').filter(Boolean);
+  if (host === 'github.com') return path.length > 0 ? 'github' : null;
+  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return path[0] === 'in' && path[1] ? 'linkedin' : null;
+  return /^https?:\/\//i.test(raw) || /^www\./i.test(raw) ? 'website' : null;
+}
+
+const isProfileLink = (line: string) =>
+  [...line.matchAll(URL_RE)].some((m) => {
+    const kind = profileKind(m[0]);
+    return kind === 'github' || kind === 'linkedin';
+  });
+
 function extractContact(text: string): SectionContent<'contact'> {
   const email = text.match(EMAIL)?.[0] ?? '';
   let phone = '';
@@ -117,9 +141,10 @@ function extractContact(text: string): SectionContent<'contact'> {
   const withoutEmails = text.replace(new RegExp(EMAIL, 'g'), ' ');
   for (const m of withoutEmails.matchAll(URL_RE)) {
     const u = m[0];
-    if (/github\.com\/[A-Za-z0-9-]+/i.test(u)) github ||= toHttps(u);
-    else if (/linkedin\.com\/in\/[^\s/]+/i.test(u)) linkedin ||= toHttps(u);
-    else if (/^https?:\/\//i.test(u) || /^www\./i.test(u)) website ||= toHttps(u);
+    const kind = profileKind(u);
+    if (kind === 'github') github ||= toHttps(u);
+    else if (kind === 'linkedin') linkedin ||= toHttps(u);
+    else if (kind === 'website') website ||= toHttps(u);
   }
   return SECTION_SCHEMAS.contact.parse({
     email: email.length <= 150 ? email : '',
@@ -339,7 +364,7 @@ function parseCertificates(lines: string[]): SectionContent<'certificates'> {
   return SECTION_SCHEMAS.certificates.parse({ items: items.slice(0, L.maxItems) });
 }
 
-const isContactLine = (l: string) => EMAIL.test(l) || /(github|linkedin)\.com/i.test(l) || (PHONE.test(l) && l.replace(/\D/g, '').length >= 9) || /^(email|e-mail|phone|mobile|tel|điện thoại|sđt|địa chỉ|address)\b/i.test(l);
+const isContactLine = (l: string) => EMAIL.test(l) || isProfileLink(l) || (PHONE.test(l) && l.replace(/\D/g, '').length >= 9) || /^(email|e-mail|phone|mobile|tel|điện thoại|sđt|địa chỉ|address)\b/i.test(l);
 
 function parseAbout(header: string[], aboutLines: string[]): SectionContent<'about'> {
   const top = header.map(stripBullet).filter((l) => l && !isContactLine(l));

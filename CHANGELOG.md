@@ -5,6 +5,8 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Quản lý mẫu giao diện cho admin (FR-TPL-02): tab "Mẫu giao diện" trong trang Quản trị để đổi tên, mô tả, nhóm lọc, thứ tự và ẩn/hiện mẫu, có ghi nhật ký. Mẫu bị ẩn không chọn được cho portfolio mới, portfolio đang dùng vẫn hiển thị. Thêm `GET /templates`, `GET/PATCH /admin/templates` và 2 migration chỉ bổ sung.
+- Kiểm thử trình duyệt cho thư viện mẫu và bộ lọc (FR-TPL-01).
 - Nhập dữ liệu từ CV cũ hoặc LinkedIn (FR-INT-02): dán chữ hoặc chọn tệp `.txt`/`.md`, hệ thống nhận diện các mục (tiếng Việt và tiếng Anh) bằng bộ phân tích tất định, không dùng AI. Người dùng chọn mục muốn áp dụng; chỉ ô trống được điền, mục trùng không thêm lại.
 - `robots.txt` (chặn khu vực đăng nhập, onboarding, API) và `sitemap.xml` (chỉ các trang công khai cố định, không liệt kê portfolio của người dùng); `metadataBase` cho Open Graph; biến `SITE_URL` tùy chọn.
 - Tiêu đề tab riêng cho trang Đăng ký và Quên mật khẩu.

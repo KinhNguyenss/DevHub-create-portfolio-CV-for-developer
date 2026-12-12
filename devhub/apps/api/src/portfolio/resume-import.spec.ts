@@ -153,6 +153,21 @@ describe('parseResume (FR-INT-02)', () => {
   });
 });
 
+describe('profile links are matched on the real host name', () => {
+  it('does not take look-alike hosts for GitHub or LinkedIn', () => {
+    const d = parseResume('Le Van D\nDeveloper\nhttps://github.com.evil.io/me\nhttps://evilgithub.com/me\nhttps://linkedin.com.evil.io/in/me\nKỹ năng\nGo');
+    expect(d.contact.github).toBe('');
+    expect(d.contact.linkedin).toBe('');
+    expect(d.contact.website).toBe('https://github.com.evil.io/me');
+  });
+
+  it('accepts real profile links, with or without scheme and www', () => {
+    const d = parseResume('Le Van E\nDeveloper\nwww.github.com/le-e\nhttps://vn.linkedin.com/in/le-e\nKỹ năng\nGo');
+    expect(d.contact.github).toBe('https://www.github.com/le-e');
+    expect(d.contact.linkedin).toBe('https://vn.linkedin.com/in/le-e');
+  });
+});
+
 describe('mergeImported', () => {
   it('fills only empty fields of about/contact', () => {
     const current = { ...emptySectionContent('about'), fullName: 'Tên tự nhập' };
