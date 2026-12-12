@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -37,6 +37,9 @@ export const metadata: Metadata = {
     description: "Xây dựng Portfolio giúp bạn luôn nổi bật.",
   },
 };
+
+// Matches --background so mobile browser chrome blends with the dark theme.
+export const viewport: Viewport = { themeColor: "#0f131d", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
