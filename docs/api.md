@@ -59,11 +59,13 @@
 | GET | `/portfolios` | Người dùng | Danh sách portfolio |
 | POST | `/portfolios` | Người dùng | Tạo mới, điền sẵn từ GitHub (tối đa `MAX_PORTFOLIOS_PER_USER`) |
 | GET | `/portfolios/slug-check?slug=` | Người dùng | Kiểm tra slug còn trống, gợi ý slug khác |
+| POST | `/portfolios/import/preview` | Người dùng | Phân tích nội dung CV cũ / LinkedIn (`{ text }`, 20–20.000 ký tự) thành bản nháp theo mục. Không lưu gì, không dùng AI |
 | GET | `/portfolios/:id` | Người dùng | Chi tiết, gồm 7 mục nội dung và `hiddenReason` |
 | PATCH | `/portfolios/:id` | Người dùng | Đổi tên, slug, giao diện (kèm `updatedAt`, lệch thì 409) |
 | DELETE | `/portfolios/:id` | Người dùng | Xóa portfolio |
 | POST | `/portfolios/:id/duplicate` | Người dùng | Nhân bản |
 | PUT | `/portfolios/:id/sections/:type` | Người dùng | Lưu một mục (khóa lạc quan theo `updatedAt`) |
+| POST | `/portfolios/:id/import` | Người dùng | Áp dụng các mục đã chọn (`{ text, sections }`): chỉ điền ô trống, thêm mục mới, không ghi đè |
 | PUT | `/portfolios/:id/order` | Người dùng | Sắp xếp lại các mục |
 | POST | `/portfolios/:id/publish` | Người dùng | Tạo snapshot, công khai, revalidate. Bị ẩn thì 409 |
 | PATCH | `/portfolios/:id/visibility` | Người dùng | Bật hoặc tắt công khai |

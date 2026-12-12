@@ -6,6 +6,8 @@ import type {
   PortfolioDto,
   PortfolioSectionDto,
   PortfolioSummaryDto,
+  ImportSection,
+  ResumeImportDraft,
   SectionContent,
   SectionType,
   SlugCheck,
@@ -45,6 +47,9 @@ export const portfolioApi = {
   reorder: (id: string, order: SectionType[]) => authRequest<PortfolioDto>(`/portfolios/${id}/order`, { method: "PUT", body: { order } }),
   publish: (id: string) => authRequest<PortfolioDto>(`/portfolios/${id}/publish`, { method: "POST" }),
   setPublic: (id: string, isPublic: boolean) => authRequest<PortfolioDto>(`/portfolios/${id}/visibility`, { method: "PATCH", body: { isPublic } }),
+  importPreview: (text: string) => authRequest<ResumeImportDraft>("/portfolios/import/preview", { method: "POST", body: { text } }),
+  importApply: (id: string, text: string, sections: ImportSection[]) =>
+    authRequest<PortfolioDto>(`/portfolios/${id}/import`, { method: "POST", body: { text, sections } }),
   checkSlug: (slug: string, exclude?: string) =>
     authRequest<SlugCheck>(`/portfolios/slug-check?slug=${encodeURIComponent(slug)}${exclude ? `&exclude=${exclude}` : ""}`),
 };
