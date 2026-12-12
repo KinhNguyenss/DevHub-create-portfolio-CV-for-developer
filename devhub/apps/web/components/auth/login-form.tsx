@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { AuthSession } from "@devhub/shared-types";
 import { AuthHeading, Divider, Field, FormError, GithubButton, SubmitButton } from "@/components/auth/auth-form-parts";
+import { GOOGLE_RESULT_MESSAGES, GoogleButton } from "@/components/auth/google-button";
 import { ResendVerification } from "@/components/auth/resend-verification";
 import { ApiError, apiPost, errorMessage } from "@/lib/api";
 import { GITHUB_RESULT_MESSAGES } from "@/lib/github";
@@ -14,7 +15,7 @@ import { safeNext, setSession } from "@/lib/session";
 export function LoginForm({ next, errorCode }: { next?: string; errorCode?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(errorCode && errorCode !== "connected" ? (GITHUB_RESULT_MESSAGES[errorCode] ?? null) : null);
+  const [error, setError] = useState<string | null>(errorCode && errorCode !== "connected" ? (GITHUB_RESULT_MESSAGES[errorCode] ?? GOOGLE_RESULT_MESSAGES[errorCode] ?? null) : null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -41,6 +42,7 @@ export function LoginForm({ next, errorCode }: { next?: string; errorCode?: stri
 
       <div className="space-y-6">
         <GithubButton label="Đăng nhập với GitHub" />
+        <GoogleButton label="Đăng nhập với Google" />
         <Divider label="Hoặc đăng nhập bằng email" />
 
         <form className="space-y-5" onSubmit={onSubmit}>

@@ -11,6 +11,7 @@ import { resetPasswordMail, verifyEmailMail, welcomeMail } from '../mail/templat
 import { NotificationService } from '../notification/notification.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { GithubIdentity } from './github-oauth.service.js';
+import type { GoogleIdentity } from './google-oauth.service.js';
 import { ACCESS_TTL_SECONDS, TokenService } from './token.service.js';
 
 export const MAX_FAILED_LOGINS = 5;
@@ -31,6 +32,16 @@ export const MSG = {
   sessionExpired: 'Phiên đăng nhập đã hết hạn',
   lockedByAdmin: 'Tài khoản đã bị quản trị viên khóa. Vui lòng liên hệ hỗ trợ.',
 } as const;
+
+/** Google sign-in refused for a reason the user can act on; code goes in the redirect URL. */
+export class GoogleSignInError extends ForbiddenException {
+  constructor(
+    readonly code: 'google_email' | 'google_taken' | 'google_deleted' | 'google_locked',
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 /** GitHub sign-in refused for a reason the user can act on; code goes in the redirect URL. */
 export class GithubSignInError extends ForbiddenException {
@@ -274,6 +285,49 @@ export class AuthService {
     if (user.deletedAt) throw new GithubSignInError('github_deleted', 'Tài khoản đã bị xóa');
     if (user.status === 'locked') throw new GithubSignInError('github_locked', MSG.lockedByAdmin);
     return this.issueSession(user);
+  }
+
+  /**
+   * FR-AUTH-04: sign in with Google. Matches on the Google id first, then on
+   * the verified email (linking that account), else creates a new account.
+   */
+  async loginWithGoogle(identity: GoogleIdentity): Promise<IssuedSession> {
+    let user = await this.prisma.user.findUnique({ where: { googleId: identity.googleId } });
+    if (!user) {
+      if (!identity.verifiedEmail) throw new GoogleSignInError('google_email', 'Tài khoản Google cần có email đã xác thực');
+      const byEmail = await this.prisma.user.findUnique({ where: { email: identity.verifiedEmail } });
+      if (byEmail?.googleId) throw new GoogleSignInError('google_taken', 'Email này đã liên kết với một tài khoản Google khác');
+      if (byEmail) {
+        user = await this.prisma.user.update({
+          where: { id: byEmail.id },
+          data: {
+            googleId: identity.googleId,
+            avatarUrl: byEmail.avatarUrl ?? identity.avatarUrl,
+            // Google proved who owns this email. A password set on a never-verified
+            // account was not proven by that owner, so it must not keep working.
+            ...(byEmail.status === 'unverified' ? { status: 'active' as const, passwordHash: null } : {}),
+          },
+        });
+        if (byEmail.status === 'unverified') void this.welcome(user.id);
+      } else {
+        user = await this.prisma.user.create({
+          data: {
+            fullName: (identity.name ?? identity.verifiedEmail.split('@')[0]!).slice(0, 100),
+            email: identity.verifiedEmail,
+            authProvider: 'google',
+            googleId: identity.googleId,
+            status: 'active',
+            avatarUrl: identity.avatarUrl,
+          },
+        });
+        void this.welcome(user.id);
+      }
+    }
+
+    const full = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, include: { githubProfile: { select: { login: true } } } });
+    if (full.deletedAt) throw new GoogleSignInError('google_deleted', 'Tài khoản đã bị xóa');
+    if (full.status === 'locked') throw new GoogleSignInError('google_locked', MSG.lockedByAdmin);
+    return this.issueSession(full);
   }
 
   /** Welcome email (Resend) + in-app notification for a newly activated account. Never throws. */

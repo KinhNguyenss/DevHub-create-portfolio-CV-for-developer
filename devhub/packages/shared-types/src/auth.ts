@@ -57,3 +57,9 @@ export interface AuthSession {
 export interface MessageResponse {
   message: string;
 }
+
+/** GET /auth/providers: sign-in methods enabled on this deployment (FR-AUTH-04). */
+export interface AuthProviders {
+  github: boolean;
+  google: boolean;
+}
