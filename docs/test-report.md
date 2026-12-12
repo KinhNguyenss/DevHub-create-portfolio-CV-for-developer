@@ -95,8 +95,8 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-AUTH-05 | Quên/đặt lại mật khẩu | Xong | IT-AUTH-02, IT-AUTH-04 |
 | FR-AUTH-06 | Cập nhật hồ sơ | Xong | IT-PRV-02 |
 | FR-AUTH-07 | Xóa tài khoản (soft delete) | Xong | IT-PRV-04, E2E-05 |
-| FR-TPL-01 | Thư viện mẫu, lọc | Xong (giao diện) | kiểm thủ công; mẫu được dùng trong IT-PF-01 |
-| FR-TPL-02 | Quản lý mẫu (Admin) | Chưa làm: mẫu đang cố định trong mã | — |
+| FR-TPL-01 | Thư viện mẫu, lọc | Xong | e2e trình duyệt `templates.spec.ts` (liệt kê đủ mẫu, lọc theo nhóm); mẫu được dùng trong IT-PF-01 |
+| FR-TPL-02 | Quản lý mẫu (Admin) | Xong | `template.service.spec.ts`; e2e API `admin manages the template catalogue` (quyền, sửa, ẩn, mẫu ẩn không chọn được, nhật ký); e2e trình duyệt admin ẩn rồi hiện lại mẫu. Bố cục mẫu mới vẫn cần phát hành mã |
 | FR-TPL-03 | Mẫu Premium | Loại bỏ (miễn phí) | — |
 | FR-PF-01 | Tạo portfolio nháp | Xong | IT-PF-01, E2E-02 |
 | FR-PF-02 | Sửa nội dung theo khối | Xong | IT-PF-01, unit portfolio |

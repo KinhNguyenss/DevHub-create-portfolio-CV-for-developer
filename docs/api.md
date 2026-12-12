@@ -18,6 +18,7 @@
 | Method | Đường dẫn | Quyền | Mô tả |
 |---|---|---|---|
 | GET | `/health` | Công khai | `{ status: 'ok' }`, không truy vấn DB |
+| GET | `/templates` | Công khai | Các mẫu giao diện đang hiển thị, theo thứ tự admin đặt (FR-TPL-01) |
 
 ## Xác thực (`auth`)
 
@@ -114,3 +115,5 @@
 | POST | `/admin/portfolios/:id/hide` | Admin | Body `{ reason }` (5–500 ký tự); thông báo cho chủ sở hữu |
 | POST | `/admin/portfolios/:id/restore` | Admin | Bỏ ẩn; portfolio về trạng thái riêng tư cho tới khi chủ bật lại |
 | GET | `/admin/log?page=` | Admin | Nhật ký kiểm duyệt |
+| GET | `/admin/templates` | Admin | Toàn bộ mẫu giao diện, gồm cả mẫu đang ẩn (FR-TPL-02) |
+| PATCH | `/admin/templates/:key` | Admin | Sửa tên, mô tả, nhóm, thứ tự; ẩn hoặc hiện mẫu. Không ẩn được mẫu mặc định. Ghi nhật ký `update_template` |

@@ -4,15 +4,19 @@ import {
   adminListQuerySchema,
   lockUserSchema,
   moderationReasonSchema,
+  templateKeySchema,
+  updateTemplateSchema,
   type AdminPortfolioRow,
   type AdminStats,
   type AdminUserRow,
   type ModerationLogRow,
   type Page,
+  type TemplateDto,
 } from '@devhub/shared-types';
 import { CurrentUser, JwtAuthGuard, type Principal } from '../auth/jwt-auth.guard.js';
 import { parseBody } from '../common/validate.js';
 import { AdminGuard } from './admin.guard.js';
+import { TemplateService, TEMPLATE_MSG } from '../template/template.service.js';
 import { ADMIN_MSG, AdminService } from './admin.service.js';
 
 const userId = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException(ADMIN_MSG.userNotFound) });
@@ -22,7 +26,10 @@ const portfolioId = new ParseUUIDPipe({ exceptionFactory: () => new NotFoundExce
 @Throttle({ default: { limit: 60, ttl: 60_000 } })
 @Controller('admin')
 export class AdminController {
-  constructor(@Inject(AdminService) private readonly admin: AdminService) {}
+  constructor(
+    @Inject(AdminService) private readonly admin: AdminService,
+    @Inject(TemplateService) private readonly templates: TemplateService,
+  ) {}
 
   @Get('stats')
   stats(): Promise<AdminStats> {
@@ -57,6 +64,19 @@ export class AdminController {
   @HttpCode(200)
   restore(@CurrentUser() me: Principal, @Param('id', portfolioId) id: string): Promise<AdminPortfolioRow> {
     return this.admin.restorePortfolio(me.id, id);
+  }
+
+  /** FR-TPL-02: every template, hidden ones included. */
+  @Get('templates')
+  templateList(): Promise<TemplateDto[]> {
+    return this.templates.listAll();
+  }
+
+  @Patch('templates/:key')
+  updateTemplate(@CurrentUser() me: Principal, @Param('key') key: string, @Body() body: unknown): Promise<TemplateDto> {
+    const parsed = templateKeySchema.safeParse(key);
+    if (!parsed.success) throw new NotFoundException(TEMPLATE_MSG.notFound);
+    return this.templates.update(me.id, parsed.data, parseBody(updateTemplateSchema, body));
   }
 
   @Get('log')

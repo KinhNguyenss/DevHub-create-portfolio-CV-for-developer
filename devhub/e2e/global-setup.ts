@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
-import { e2eEnv, EMAIL_DOMAIN, USER } from './env';
+import { ADMIN, e2eEnv, EMAIL_DOMAIN, USER } from './env';
 
-/** Migrates the throwaway database and seeds one verified user with a GitHub profile. */
+/** Migrates the throwaway database and seeds a verified user with a GitHub profile, plus an admin. */
 export default async function globalSetup(): Promise<void> {
   const env = e2eEnv();
   const prismaCli = fileURLToPath(new URL('../node_modules/prisma/build/index.js', import.meta.url));
@@ -41,6 +41,11 @@ export default async function globalSetup(): Promise<void> {
         },
       },
     });
+    await prisma.user.create({
+      data: { fullName: ADMIN.name, email: ADMIN.email, passwordHash: await bcrypt.hash(ADMIN.password, 4), status: 'active', role: 'admin' },
+    });
+    // A failed earlier run may have left a template hidden.
+    await prisma.template.updateMany({ data: { isActive: true } });
   } finally {
     await prisma.$disconnect();
   }

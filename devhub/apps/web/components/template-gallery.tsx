@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useOnboardingDraft } from "@/lib/onboarding-draft";
-import { TEMPLATES, TEMPLATE_CATEGORIES, type TemplateCategory } from "@/lib/templates";
+import { TEMPLATE_CATEGORIES, type TemplateCategory } from "@/lib/templates";
+import { useTemplates } from "@/lib/use-templates";
 import { TemplatePreview } from "./template-preview";
 
 type Filter = "Tất cả" | TemplateCategory;
@@ -12,7 +13,8 @@ const FILTERS: readonly Filter[] = ["Tất cả", ...TEMPLATE_CATEGORIES];
 export function TemplateGallery() {
   const [draft, update] = useOnboardingDraft();
   const [filter, setFilter] = useState<Filter>("Tất cả");
-  const visible = filter === "Tất cả" ? TEMPLATES : TEMPLATES.filter((t) => t.categories.includes(filter));
+  const templates = useTemplates();
+  const visible = filter === "Tất cả" ? templates : templates.filter((t) => t.categories.includes(filter));
 
   return (
     <div className="space-y-8">
