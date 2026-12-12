@@ -17,7 +17,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       {/* Sidebar */}
       <aside className="fixed top-0 left-0 bottom-0 w-64 bg-surface-container-low/95 backdrop-blur border-r border-surface-container flex flex-col z-40 shadow-xl">
         <div className="h-16 flex items-center px-6 border-b border-surface-container">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" aria-label="DevHub — Trang chủ" className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-bold">D</div>
             <span className="font-semibold tracking-tight text-on-surface">DevHub</span>
           </Link>
