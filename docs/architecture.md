@@ -46,7 +46,7 @@ flowchart LR
 
 | Module | Trách nhiệm |
 |---|---|
-| `auth` | Đăng ký, xác thực email, đăng nhập, GitHub OAuth, JWT access 15 phút, refresh token xoay vòng 30 ngày, khóa tài khoản |
+| `auth` | Đăng ký, xác thực email, đăng nhập, GitHub OAuth, Google (OpenID Connect, tùy chọn), JWT access 15 phút, refresh token xoay vòng 30 ngày, khóa tài khoản |
 | `github` | Đồng bộ hồ sơ và repo công khai, trích README, chọn dự án nổi bật |
 | `ai` | Chuỗi provider dự phòng, prompt có phiên bản, lọc đầu vào, kiểm tra đầu ra, chống bịa, hạn mức, cache |
 | `portfolio` | Thêm/sửa/xóa theo từng mục, khóa lạc quan theo `updatedAt`, slug, snapshot, xuất bản, revalidate |

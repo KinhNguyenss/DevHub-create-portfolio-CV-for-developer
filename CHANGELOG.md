@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Đăng nhập bằng Google (FR-AUTH-04), theo chuẩn OpenID Connect. Chỉ bật khi đặt đủ `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`; trang đăng nhập hỏi `GET /auth/providers` để biết có hiện nút hay không. Tài khoản khớp theo Google id rồi theo email đã xác thực; khi liên kết vào tài khoản chưa xác thực, mật khẩu cũ bị vô hiệu. Không lưu access token của Google. Thêm cột `users.google_id` (migration bổ sung).
 - Quản lý mẫu giao diện cho admin (FR-TPL-02): tab "Mẫu giao diện" trong trang Quản trị để đổi tên, mô tả, nhóm lọc, thứ tự và ẩn/hiện mẫu, có ghi nhật ký. Mẫu bị ẩn không chọn được cho portfolio mới, portfolio đang dùng vẫn hiển thị. Thêm `GET /templates`, `GET/PATCH /admin/templates` và 2 migration chỉ bổ sung.
 - Kiểm thử trình duyệt cho thư viện mẫu và bộ lọc (FR-TPL-01).
 - Nhập dữ liệu từ CV cũ hoặc LinkedIn (FR-INT-02): dán chữ hoặc chọn tệp `.txt`/`.md`, hệ thống nhận diện các mục (tiếng Việt và tiếng Anh) bằng bộ phân tích tất định, không dùng AI. Người dùng chọn mục muốn áp dụng; chỉ ô trống được điền, mục trùng không thêm lại.

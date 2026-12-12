@@ -9,13 +9,13 @@ DevHub giúp lập trình viên tạo trang **portfolio công khai** và **CV ch
 - **Web:** Next.js 16 (React 19, Tailwind 4), deploy trên Vercel.
 - **API:** NestJS 12 + Prisma 6 + PostgreSQL (Neon), deploy trên Render.
 - **AI:** Gemini → Groq → bộ quy tắc (tự chuyển sang lớp sau khi lớp trước lỗi). Key AI chỉ nằm ở backend.
-- **Dịch vụ ngoài:** Resend (email), Cloudinary (ảnh), GitHub OAuth (đăng nhập).
+- **Dịch vụ ngoài:** Resend (email), Cloudinary (ảnh), GitHub OAuth và Google (đăng nhập; Google là tùy chọn).
 
 ## Tính năng
 
 | Nhóm | Tính năng |
 |---|---|
-| Tài khoản | Đăng ký/đăng nhập bằng email hoặc GitHub. Xác thực email. Quên mật khẩu. Khóa 15 phút sau 5 lần đăng nhập sai. Email chào mừng. |
+| Tài khoản | Đăng ký/đăng nhập bằng email, GitHub hoặc Google (nút Google chỉ hiện khi đã cấu hình). Xác thực email. Quên mật khẩu. Khóa 15 phút sau 5 lần đăng nhập sai. Email chào mừng. |
 | GitHub | Đồng bộ hồ sơ và repo, chọn dự án nổi bật. |
 | Portfolio | Mỗi tài khoản tối đa 5 portfolio. 7 mục nội dung, 4 mẫu giao diện có bộ lọc theo nhóm, nhập dữ liệu từ CV cũ hoặc LinkedIn (chỉ điền ô trống, không ghi đè), tự lưu và cảnh báo khi hai tab sửa cùng lúc. AI viết phần giới thiệu, mô tả dự án và gợi ý kỹ năng. Xuất bản ra `/{slug}`, bật/tắt công khai. |
 | CV | Nhiều phiên bản CV. Đồng bộ dữ liệu từ portfolio. Gợi ý từ khóa ATS theo lĩnh vực. Xuất PDF khổ A4. |
@@ -78,6 +78,7 @@ Mẫu đầy đủ nằm ở `devhub/.env.example`. File `.env` đã có trong `
 | `JWT_SECRET`, `JWT_REFRESH_SECRET`, `REVALIDATE_SECRET` | Có | Tự sinh: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `TOKEN_ENCRYPTION_KEY` | Có | Tự sinh 32 byte: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Có | GitHub → Settings → Developer settings → OAuth Apps. Callback: `<web>/api/auth/github/callback`. Dev và production dùng hai app riêng. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Không | Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web). Redirect: `<web>/api/auth/google/callback`. Đặt cả hai hoặc không đặt; xem `docs/HUONG-DAN-LAY-KEY.md`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Không | Google AI Studio → Get API key. Model khuyên dùng: `gemini-3.5-flash-lite`. |
 | `GROQ_API_KEY`, `GROQ_MODEL` | Không | console.groq.com → API Keys. Model: `openai/gpt-oss-120b`. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Có trên production | resend.com → API Keys. Cần xác minh domain gửi thư. |
@@ -142,7 +143,7 @@ CI (`.github/workflows/ci.yml`) chạy cho mỗi PR: gitleaks, `npm audit`, type
 
 ## Giới hạn đã biết
 
-- Chưa có đăng nhập bằng Google (FR-AUTH-04); đăng nhập bằng email và GitHub đã đầy đủ. Chi tiết ở `docs/test-report.md` mục 5.
+- Đăng nhập bằng Google chỉ hiện khi đã tạo OAuth client của Google và đặt `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; khi app Google còn ở chế độ Testing, chỉ email trong danh sách Test users đăng nhập được.
 - Admin quản lý được danh mục mẫu (tên, mô tả, nhóm, thứ tự, ẩn/hiện), nhưng bố cục của một mẫu mới vẫn phải viết bằng code và phát hành.
 - Gói miễn phí của Render ngủ sau 15 phút không có request, nên lần gọi đầu có thể chậm khoảng 30–60 giây. Dùng UptimeRobot ping `/health` để giữ API thức.
 - Xuất PDF dùng hộp thoại in của trình duyệt (`window.print()`), nên kết quả hiển thị đúng nhất trên Chrome và Edge.

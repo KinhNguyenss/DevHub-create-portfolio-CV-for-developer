@@ -5,6 +5,7 @@ import type { Env } from '../config/env.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { GithubOAuthService } from './github-oauth.service.js';
+import { GoogleOAuthService } from './google-oauth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { TokenService } from './token.service.js';
 
@@ -19,7 +20,7 @@ import { TokenService } from './token.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenService, GithubOAuthService, JwtAuthGuard],
+  providers: [AuthService, TokenService, GithubOAuthService, GoogleOAuthService, JwtAuthGuard],
   exports: [TokenService, JwtAuthGuard],
 })
 export class AuthModule {}

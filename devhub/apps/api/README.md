@@ -6,7 +6,7 @@ Backend REST của DevHub: NestJS 12 (ESM), Prisma 6, PostgreSQL. Danh sách end
 
 | Thư mục | Trách nhiệm |
 |---|---|
-| `auth/` | Đăng ký, xác thực email, đăng nhập (JWT access 15 phút + refresh cookie xoay vòng), khóa sau 5 lần sai, quên mật khẩu, GitHub OAuth |
+| `auth/` | Đăng ký, xác thực email, đăng nhập (JWT access 15 phút + refresh cookie xoay vòng), khóa sau 5 lần sai, quên mật khẩu, GitHub OAuth, đăng nhập Google (tùy chọn) |
 | `account/` | Đổi họ tên, xuất dữ liệu cá nhân, xóa tài khoản (soft delete, xóa hẳn sau `ACCOUNT_RETENTION_DAYS`) |
 | `portfolio/` | CRUD portfolio theo khối, khóa lạc quan (`updatedAt` → 409), sắp xếp, nhân bản, nhập dữ liệu từ CV cũ/LinkedIn, xuất bản snapshot, bật/tắt công khai, gọi revalidate ISR của web |
 | `template/` | Danh mục mẫu giao diện: seed khi khởi động, danh sách công khai, admin sửa và ẩn/hiện (FR-TPL-02) |

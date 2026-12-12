@@ -80,6 +80,18 @@ Lặp lại các bước trên với:
 
 Client ID và secret của app này **không** điền vào `.env` trên máy, mà điền vào Render ở bước 7.
 
+### Google (đăng nhập bằng Google, không bắt buộc)
+
+Nút "Đăng nhập với Google" chỉ hiện khi đặt đủ cả `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Không đặt thì hệ thống vẫn chạy bình thường với email và GitHub.
+
+1. Vào **console.cloud.google.com** → tạo project (ví dụ `DevHub`).
+2. **APIs & Services** → **OAuth consent screen** → chọn **External** → điền tên app, email hỗ trợ → scope chỉ cần `openid`, `email`, `profile` → thêm email của nhóm vào **Test users** (khi app còn ở chế độ Testing).
+3. **APIs & Services** → **Credentials** → **Create credentials** → **OAuth client ID** → loại **Web application**.
+4. **Authorized redirect URIs**: thêm cả hai
+   - `http://localhost:3000/api/auth/google/callback` (dev)
+   - `https://<tên-app>.vercel.app/api/auth/google/callback` (production)
+5. Copy **Client ID** → `GOOGLE_CLIENT_ID`, **Client secret** → `GOOGLE_CLIENT_SECRET`. Trên máy dán vào `.env`; production dán vào Render ở bước 7. Nên tạo hai client riêng cho dev và production.
+
 ---
 
 ## Bước 3 — Google AI Studio (Gemini)
@@ -151,6 +163,7 @@ Dán thẳng vào Render/Vercel, không lưu ra file. (Render có thể tự sin
 4. Render hỏi giá trị cho các biến `sync: false`. Điền:
    - `DATABASE_URL`, `DIRECT_URL`: chuỗi Neon của nhánh **`main`** (không phải `dev`).
    - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: của OAuth App **production**.
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (không bắt buộc): OAuth client **production** của Google ở bước 2.
    - `GEMINI_API_KEY`, `GROQ_API_KEY`, `RESEND_API_KEY`: nên tạo key **mới** riêng cho production (đặt tên `devhub-prod`).
    - `GEMINI_MODEL`, `GROQ_MODEL`: giống trên máy.
    - `TOKEN_ENCRYPTION_KEY`, `REVALIDATE_SECRET`: giá trị vừa sinh ở 7.1.

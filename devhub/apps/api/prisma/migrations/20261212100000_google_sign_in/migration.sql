@@ -1,0 +1,7 @@
+-- FR-AUTH-04: Google sign-in. Additive only.
+-- AlterTable
+ALTER TABLE "users" ADD COLUMN     "google_id" VARCHAR(64);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_google_id_key" ON "users"("google_id");
+

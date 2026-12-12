@@ -1,14 +1,14 @@
 # Báo cáo kiểm thử DevHub
 
-Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34 đến #37 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
+Ngày chạy: 12/12/2026 · Nhánh: `main` (v1.0.0) + PR #34 đến #38 · Môi trường: Windows 10, Node 24, PostgreSQL (Neon, schema `e2e_test` riêng cho kiểm thử)
 
 ## 1. Tóm tắt
 
 | Tầng | Công cụ | Số ca | Kết quả | Lệnh chạy |
 |---|---|---|---|---|
-| Unit (API) | Vitest 5 | 260 (24 file) | 260 đạt | `npm test -w @devhub/api` |
-| Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 29 | 29 đạt | `npm run test:e2e -w @devhub/api` |
-| E2E trình duyệt | Playwright | 9 (5 bước luồng chính + 2 SEO + 2 mẫu giao diện) | 9 đạt | `npm run test:browser -w @devhub/e2e` |
+| Unit (API) | Vitest 5 | 266 (25 file) | 266 đạt | `npm test -w @devhub/api` |
+| Tích hợp API (HTTP thật + DB thật) | Vitest + Supertest | 34 | 34 đạt | `npm run test:e2e -w @devhub/api` |
+| E2E trình duyệt | Playwright | 10 (5 bước luồng chính + 2 SEO + 2 mẫu giao diện + 1 tùy chọn đăng nhập) | 10 đạt | `npm run test:browser -w @devhub/e2e` |
 | Đánh giá chất lượng AI | Vitest harness | bộ eval + red-team | xem [ai-eval-report.md](ai-eval-report.md), [ai-redteam-report.md](ai-redteam-report.md) | `npm run ai:eval`, `npm run ai:redteam` |
 | Tĩnh | `tsc`, oxlint, ESLint | toàn bộ workspace | 0 lỗi, 0 cảnh báo | `npx turbo run typecheck lint` |
 | Bảo mật | gitleaks, CodeQL, Dependabot, `npm audit` | mỗi push/PR | 0 cảnh báo CodeQL mở, `npm audit` 0 lỗ hổng | GitHub Actions |
@@ -30,7 +30,7 @@ Không có ca nào bị bỏ qua (`skip`) hoặc đánh dấu "flaky".
 | Phạm vi | Statements | Branches | Functions | Lines | Ngưỡng bắt buộc |
 |---|---|---|---|---|---|
 | Module AI (`src/ai/**`) | 98,0% | 92,1% | 94,9% | 98,2% | 90% cả 4 chỉ số, CI fail nếu thấp hơn |
-| Toàn API, chỉ unit | 41,7% | 41,9% | 40,5% | 41,8% | không đặt |
+| Toàn API, chỉ unit | 41,3% | 41,7% | 40,5% | 41,6% | không đặt |
 | Toàn API, unit + tích hợp | ~85,6% lines | | | | không đặt |
 
 Phần còn lại của API (controller, service gọi DB) được phủ bằng kiểm thử tích hợp thay vì mock DB, vì mock Prisma dễ cho kết quả đúng giả.
@@ -48,6 +48,7 @@ Phần còn lại của API (controller, service gọi DB) được phủ bằng
 | IT-AUTH-04 | auth.e2e-spec.ts | đặt lại mật khẩu dùng 1 lần, đăng xuất các phiên khác |
 | IT-AUTH-05 | auth.e2e-spec.ts | dữ liệu sai trả 400 |
 | IT-AUTH-06..08 | auth.e2e-spec.ts | GitHub OAuth: chuyển hướng kèm state cookie; từ chối state sai; tạo tài khoản, lưu token đã mã hóa |
+| IT-AUTH-09..13 | auth.e2e-spec.ts | Google: `/auth/providers` và chuyển hướng kèm state cookie; từ chối state sai hoặc người dùng hủy; tạo tài khoản từ email đã xác thực rồi dùng lại; từ chối email chưa xác thực; liên kết tài khoản cùng email, mật khẩu chưa từng được xác thực bị vô hiệu |
 | IT-PF-01 | portfolio.e2e-spec.ts | tạo → sửa → xung đột 409 → sắp xếp → bật/tắt công khai → xuất bản → trang công khai → nhân bản |
 | IT-PF-02 | portfolio.e2e-spec.ts | xuất bản bắt buộc có họ tên và ít nhất 1 dự án |
 | IT-PF-03 | portfolio.e2e-spec.ts | nhập CV cũ: xem trước không lưu gì, áp dụng chỉ điền ô trống, người khác bị 404, nhập lại không nhân đôi |
@@ -76,14 +77,15 @@ Phần còn lại của API (controller, service gọi DB) được phủ bằng
 | E2E-06, 07 | `seo.spec.ts`: `robots.txt` chặn khu vực riêng tư; `sitemap.xml` chỉ liệt kê trang công khai |
 | E2E-08 | `templates.spec.ts`: thư viện liệt kê đủ mẫu, lọc theo nhóm |
 | E2E-09 | `templates.spec.ts`: admin ẩn một mẫu, thư viện không còn mẫu đó, rồi hiện lại |
+| E2E-10 | `sign-in-options.spec.ts`: trang đăng nhập chỉ hiện nhà cung cấp đã cấu hình; lỗi Google hiển thị đúng thông báo |
 
-### 4.3 Unit (`devhub/apps/api/src/**/*.spec.ts`, 24 file, 260 ca)
+### 4.3 Unit (`devhub/apps/api/src/**/*.spec.ts`, 25 file, 266 ca)
 
 | Nhóm | File |
 |---|---|
 | AI | ai.service, ai-quota.service, contract, guards (sanitize, grounding, output), injection, providers |
 | Bảo mật/chung | crypto (AES-GCM token), redact (ẩn bí mật trong log), cookies, validate, all-exceptions.filter, config/env |
-| Nghiệp vụ | auth/token.service, portfolio, resume-import (nhập CV cũ/LinkedIn), revalidate.service, template.service, cv (ATS, đồng bộ), share, analytics, github.service, github/readme, upload/cloudinary |
+| Nghiệp vụ | auth/token.service, auth/google-oauth.service, portfolio, resume-import (nhập CV cũ/LinkedIn), revalidate.service, template.service, cv (ATS, đồng bộ), share, analytics, github.service, github/readme, upload/cloudinary |
 
 ## 5. Ma trận truy vết yêu cầu (FR → kiểm thử)
 
@@ -96,7 +98,7 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-AUTH-01 | Đăng ký | Xong | IT-AUTH-01, IT-AUTH-05 |
 | FR-AUTH-02 | Xác thực email | Xong | IT-AUTH-01 |
 | FR-AUTH-03 | Đăng nhập, khóa 15 phút sau 5 lần sai | Xong | IT-AUTH-01, IT-AUTH-03, E2E-01, unit token.service |
-| FR-AUTH-04 | SSO Google/GitHub | Một phần: GitHub xong, Google hoãn | IT-AUTH-06..08 |
+| FR-AUTH-04 | SSO Google/GitHub | Xong (Google bật khi cấu hình `GOOGLE_CLIENT_ID`/`SECRET`) | IT-AUTH-06..13; `google-oauth.service.spec.ts`; E2E-10 |
 | FR-AUTH-05 | Quên/đặt lại mật khẩu | Xong | IT-AUTH-02, IT-AUTH-04 |
 | FR-AUTH-06 | Cập nhật hồ sơ | Xong | IT-PRV-02 |
 | FR-AUTH-07 | Xóa tài khoản (soft delete) | Xong | IT-PRV-04, E2E-05 |
@@ -132,7 +134,7 @@ Trạng thái: **Xong** = có code và có kiểm thử tự động. **Một ph
 | FR-ADM-02 | Kiểm duyệt nội dung | Xong | IT-ADM-02 |
 | FR-ADM-03 | Báo cáo tổng quan | Xong | IT-ADM-02 |
 
-**Tổng hợp (35 FR trong phạm vi):** 34 Xong, 1 Một phần (FR-AUTH-04).
+**Tổng hợp (35 FR trong phạm vi):** 35 Xong.
 
 ## 6. Yêu cầu phi chức năng được kiểm thử
 

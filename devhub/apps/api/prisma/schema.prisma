@@ -68,9 +68,11 @@ model User {
   fullName         String       @map("full_name") @db.VarChar(100)
   /// Always stored lower-cased (I-05: unique email).
   email            String       @unique @db.VarChar(150)
-  /// Null for accounts created through GitHub SSO.
+  /// Null for accounts created through GitHub or Google SSO.
   passwordHash     String?      @map("password_hash")
   authProvider     AuthProvider @default(local) @map("auth_provider")
+  /// FR-AUTH-04: Google account id (OpenID `sub`), set once the account signs in with Google.
+  googleId         String?      @unique @map("google_id") @db.VarChar(64)
   status           UserStatus   @default(unverified)
   role             UserRole     @default(developer)
   avatarUrl        String?      @map("avatar_url")
