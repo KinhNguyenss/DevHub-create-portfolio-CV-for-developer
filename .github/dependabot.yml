@@ -8,6 +8,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Prisma 7 đổi cách cấu hình (prisma.config.ts, driver adapter) và cần
+      # migration code riêng. Nâng cấp thủ công theo kế hoạch, không qua Dependabot.
+      - dependency-name: prisma
+        update-types: [version-update:semver-major]
+      - dependency-name: "@prisma/client"
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:

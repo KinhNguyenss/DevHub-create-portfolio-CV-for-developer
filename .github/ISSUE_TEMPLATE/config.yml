@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Báo cáo lỗ hổng bảo mật
+    url: https://github.com/devhub-team-cd4/DevHub-create-portfolio-CV-for-developer/security/advisories/new
+    about: Không mở issue công khai cho lỗ hổng. Gửi báo cáo riêng theo SECURITY.md.
