@@ -173,7 +173,7 @@ Dán thẳng vào Render/Vercel, không lưu ra file. (Render có thể tự sin
 
 ### 7.5. GitHub repo (cần quyền admin của repo)
 
-Repo hiện thuộc tài khoản `KinhNguyenss`. Chủ repo làm, hoặc cấp quyền admin cho bạn.
+Repo thuộc organization `devhub-team-cd4` (chuyển từ tài khoản `KinhNguyenss` ngày 12/12/2026). Thành viên có role Owner của organization làm các bước dưới đây.
 
 1. **Settings → Code security** (hoặc **Advanced Security**): bật **Dependabot alerts**, **Secret scanning**, **Push protection**. Với repo private, một số mục có thể không có.
 2. **Settings → Branches → Add rule** cho `main`: bật **Require status checks to pass** (chọn job CI khi đã có).
